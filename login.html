@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account — Fashfiesta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #FAF7F2; --warm-white: #FFF9F2; --ink: #1A1108;
+    --espresso: #2D1B00; --caramel: #C8752A; --gold: #E8A64A;
+    --blush: #F2DDD1; --sage: #8B9E7C; --terracotta: #C4603A;
+    --muted: #7A6E63; --border: rgba(26,17,8,0.1);
+    --success: #5A9E6A;
+  }
+  html, body { height: 100%; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); cursor: none; overflow-x: hidden; }
+
+  /* Cursor */
+  .cursor { position: fixed; width: 10px; height: 10px; background: var(--caramel); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
+  .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1.5px solid var(--caramel); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: all 0.15s ease; opacity: 0.6; }
+  .cursor-ring.hover { transform: translate(-50%,-50%) scale(1.6); opacity: 0.3; background: rgba(200,117,42,0.08); }
+
+  /* Layout */
+  .page { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+
+  /* Left Brand Panel */
+  .brand-panel {
+    background: linear-gradient(155deg, var(--espresso) 0%, #3D2200 45%, #5A2800 70%, var(--terracotta) 100%);
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 3rem 3.5rem; min-height: 100vh;
+  }
+  .brand-panel::before { content: ''; position: absolute; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(232,166,74,0.15), transparent 70%); top: -120px; right: -120px; pointer-events: none; }
+  .brand-panel::after { content: ''; position: absolute; width: 300px; height: 300px; border-radius: 50%; background: rgba(255,255,255,0.03); bottom: -60px; left: -60px; pointer-events: none; }
+
+  .orb { position: absolute; border-radius: 50%; pointer-events: none; animation: drift 8s ease-in-out infinite; }
+  .orb-1 { width: 180px; height: 180px; background: rgba(200,117,42,0.12); top: 30%; left: 10%; animation-delay: 0s; }
+  .orb-2 { width: 100px; height: 100px; background: rgba(232,166,74,0.1); top: 55%; right: 15%; animation-delay: -3s; }
+  .orb-3 { width: 60px; height: 60px; background: rgba(255,255,255,0.05); top: 20%; right: 30%; animation-delay: -5s; }
+  @keyframes drift { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.05); } }
+
+  .brand-top { position: relative; z-index: 2; }
+  .brand-logo { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 900; color: #fff; text-decoration: none; letter-spacing: -0.02em; }
+  .brand-logo span { color: var(--gold); font-style: italic; }
+
+  .brand-mid { position: relative; z-index: 2; }
+  .brand-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+  .brand-headline { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 3.5vw, 3.2rem); font-weight: 900; color: #fff; line-height: 1.15; margin-bottom: 1.25rem; }
+  .brand-headline em { color: var(--gold); font-style: italic; }
+  .brand-sub { color: rgba(255,255,255,0.55); font-size: 0.9rem; line-height: 1.7; max-width: 380px; margin-bottom: 2.5rem; }
+
+  /* Dynamic brand benefits */
+  .brand-benefits { display: flex; flex-direction: column; gap: 0.75rem; }
+  .benefit-item { display: flex; align-items: flex-start; gap: 0.85rem; opacity: 0; transform: translateX(-12px); transition: all 0.4s ease; }
+  .benefit-item.visible { opacity: 1; transform: translateX(0); }
+  .benefit-dot { width: 8px; height: 8px; background: var(--gold); border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .benefit-text { color: rgba(255,255,255,0.65); font-size: 0.85rem; line-height: 1.5; }
+  .benefit-text strong { color: rgba(255,255,255,0.9); font-weight: 600; }
+
+  .brand-bottom { position: relative; z-index: 2; }
+  .brand-stats { display: flex; gap: 2rem; }
+  .bstat-num { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: #fff; display: block; }
+  .bstat-label { font-size: 0.72rem; color: rgba(255,255,255,0.4); letter-spacing: 0.04em; }
+
+  /* Right Form Panel */
+  .form-panel {
+    background: var(--warm-white);
+    display: flex; flex-direction: column;
+    padding: 2.5rem 4rem;
+    position: relative; overflow-y: auto; max-height: 100vh;
+  }
+  .form-panel::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: linear-gradient(to bottom, transparent, var(--border), transparent); }
+
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.82rem; font-weight: 500; text-decoration: none; margin-bottom: 2rem; transition: color 0.2s; align-self: flex-start; }
+  .back-link:hover { color: var(--caramel); }
+
+  .form-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--caramel); margin-bottom: 0.5rem; }
+  .form-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+  .form-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.5rem; }
+  .form-sub a { color: var(--caramel); font-weight: 600; text-decoration: none; }
+  .form-sub a:hover { text-decoration: underline; }
+
+  /* Role Selector */
+  .role-selector { margin-bottom: 1.5rem; }
+  .role-sel-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; }
+  .role-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.65rem; }
+  .role-card { border: 2px solid var(--border); border-radius: 18px; padding: 1.1rem 0.6rem; text-align: center; cursor: none; transition: all 0.25s; background: #fff; position: relative; overflow: hidden; }
+  .role-card::before { content: ''; position: absolute; inset: 0; background: var(--blush); opacity: 0; transition: opacity 0.25s; }
+  .role-card:hover { border-color: var(--caramel); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(200,117,42,0.15); }
+  .role-card:hover::before { opacity: 0.5; }
+  .role-card.active { border-color: var(--caramel); box-shadow: 0 6px 20px rgba(200,117,42,0.2); }
+  .role-card.active::before { opacity: 1; }
+  .role-check-dot { position: absolute; top: 7px; right: 7px; width: 16px; height: 16px; background: var(--caramel); border-radius: 50%; display: none; align-items: center; justify-content: center; z-index: 2; }
+  .role-check-dot::after { content: '✓'; color: #fff; font-size: 0.58rem; font-weight: 800; }
+  .role-card.active .role-check-dot { display: flex; }
+  .role-icon { font-size: 1.7rem; display: block; margin-bottom: 0.4rem; position: relative; z-index: 1; }
+  .role-name { font-size: 0.8rem; font-weight: 700; color: var(--ink); position: relative; z-index: 1; }
+  .role-hint { font-size: 0.67rem; color: var(--muted); margin-top: 0.15rem; position: relative; z-index: 1; }
+
+  /* Form sections */
+  .section-divider { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0.9rem; }
+  .section-divider span { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--caramel); white-space: nowrap; }
+  .section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .form-grid.full { grid-template-columns: 1fr; }
+  .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+
+  .form-group { margin-bottom: 0; }
+  .form-group.span2 { grid-column: span 2; }
+  .form-group.span3 { grid-column: span 3; }
+
+  .field-label { font-size: 0.77rem; font-weight: 600; color: var(--ink); letter-spacing: 0.02em; display: block; margin-bottom: 0.35rem; }
+  .field-required { color: var(--terracotta); margin-left: 2px; }
+  .field-wrap { position: relative; }
+  .field-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 0.88rem; pointer-events: none; opacity: 0.5; }
+  .field-input {
+    width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem;
+    border: 2px solid var(--border); border-radius: 12px;
+    background: #fff; font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; color: var(--ink); outline: none;
+    transition: all 0.25s;
+  }
+  .field-input:focus { border-color: var(--caramel); box-shadow: 0 0 0 4px rgba(200,117,42,0.1); }
+  .field-input::placeholder { color: rgba(122,110,99,0.4); }
+  .field-input.no-icon { padding-left: 1rem; }
+  select.field-input { cursor: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A6E63' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+  .toggle-pw { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: none; color: var(--muted); font-size: 0.85rem; transition: color 0.2s; }
+  .toggle-pw:hover { color: var(--caramel); }
+
+  /* Dynamic form sections */
+  .dynamic-section { display: none; }
+  .dynamic-section.visible { display: contents; }
+
+  /* Password strength */
+  .pw-strength { margin-top: 0.4rem; }
+  .pw-strength-bar { height: 3px; border-radius: 4px; background: var(--border); overflow: hidden; margin-bottom: 0.3rem; }
+  .pw-strength-fill { height: 100%; border-radius: 4px; width: 0; transition: all 0.3s; }
+  .pw-strength-text { font-size: 0.7rem; color: var(--muted); }
+
+  /* Terms */
+  .terms-wrap { display: flex; align-items: flex-start; gap: 0.6rem; margin: 1rem 0; }
+  .terms-wrap input[type=checkbox] { accent-color: var(--caramel); width: 15px; height: 15px; cursor: none; flex-shrink: 0; margin-top: 2px; }
+  .terms-label { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+  .terms-label a { color: var(--caramel); font-weight: 600; text-decoration: none; }
+  .terms-label a:hover { text-decoration: underline; }
+
+  .submit-btn {
+    width: 100%; padding: 0.95rem;
+    background: linear-gradient(135deg, var(--caramel), var(--terracotta));
+    color: #fff; border: none; border-radius: 50px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 700;
+    cursor: none; transition: all 0.3s; letter-spacing: 0.02em;
+    position: relative; overflow: hidden; margin-bottom: 1rem;
+  }
+  .submit-btn::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0); transition: background 0.2s; }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(200,117,42,0.4); }
+  .submit-btn:hover::before { background: rgba(255,255,255,0.08); }
+  .submit-btn:active { transform: translateY(0); }
+
+  .divider { display: flex; align-items: center; gap: 0.75rem; color: var(--muted); font-size: 0.78rem; margin-bottom: 1rem; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .google-btn { width: 100%; padding: 0.8rem; background: #fff; border: 2px solid var(--border); border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 600; color: var(--ink); cursor: none; transition: all 0.25s; display: flex; align-items: center; justify-content: center; gap: 0.65rem; }
+  .google-btn:hover { border-color: var(--caramel); background: var(--blush); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,17,8,0.08); }
+
+  /* Animations */
+  .fade-up { opacity: 0; transform: translateY(22px); animation: fadeUp 0.65s ease both; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .d1{animation-delay:0.05s}.d2{animation-delay:0.12s}.d3{animation-delay:0.18s}
+  .d4{animation-delay:0.24s}.d5{animation-delay:0.3s}.d6{animation-delay:0.36s}.d7{animation-delay:0.42s}
+
+  /* Slide transition for form fields */
+  @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .slide-in { animation: slideIn 0.3s ease both; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--ink); color: #fff; border-radius: 50px; padding: 0.8rem 1.75rem; font-size: 0.88rem; font-weight: 500; z-index: 9999; transition: transform 0.4s cubic-bezier(.22,.97,.44,1); box-shadow: 0 8px 32px rgba(26,17,8,0.25); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Scrollbar */
+  .form-panel::-webkit-scrollbar { width: 4px; }
+  .form-panel::-webkit-scrollbar-track { background: transparent; }
+  .form-panel::-webkit-scrollbar-thumb { background: rgba(200,117,42,0.3); border-radius: 4px; }
+
+  @media (max-width: 860px) {
+    .page { grid-template-columns: 1fr; }
+    .brand-panel { display: none; }
+    .form-panel { padding: 2.5rem 2rem; max-height: unset; }
+    .form-panel::before { display: none; }
+  }
+  @media (max-width: 480px) {
+    .form-panel { padding: 2rem 1.25rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.span2 { grid-column: span 1; }
+    .form-grid.three { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="page">
+
+  <!-- LEFT BRAND PANEL -->
+  <div class="brand-panel">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="brand-top">
+      <a href="fashfiesta-main.html" class="brand-logo">Fash<span>fiesta</span></a>
+    </div>
+
+    <div class="brand-mid">
+      <div class="brand-eyebrow" id="brandEyebrow">Join thousands of shoppers</div>
+      <div class="brand-headline" id="brandHeadline">
+        Your next <em>favourite</em><br>outfit is one<br>tap away.
+      </div>
+      <div class="brand-sub" id="brandSub">Discover local boutiques, get fashion delivered in under an hour, and never miss a style moment again.</div>
+
+      <div class="brand-benefits" id="brandBenefits">
+        <div class="benefit-item visible">
+          <div class="benefit-dot"></div>
+          <div class="benefit-text"><strong>Hyper-local delivery</strong> — from boutique shelf to your door in under 60 minutes</div>
+        </div>
+        <div class="benefit-item visible" style="transition-delay:0.1s">
+          <div class="benefit-dot"></div>
+          <div class="benefit-text"><strong>Curated collections</strong> — handpicked styles from 2,400+ local vendors</div>
+        </div>
+        <div class="benefit-item visible" style="transition-delay:0.2s">
+          <div class="benefit-dot"></div>
+          <div class="benefit-text"><strong>Exclusive drops</strong> — early access to new arrivals before they sell out</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brand-bottom">
+      <div class="brand-stats">
+        <div><span class="bstat-num">2,400+</span><span class="bstat-label">Local Vendors</span></div>
+        <div><span class="bstat-num">58 min</span><span class="bstat-label">Avg Delivery</span></div>
+        <div><span class="bstat-num">4.9 ★</span><span class="bstat-label">Avg Rating</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT FORM PANEL -->
+  <div class="form-panel" id="formPanel">
+    <a href="fashfiesta-login.html" class="back-link fade-up d1">← Back to Log In</a>
+
+    <div class="fade-up d2">
+      <div class="form-eyebrow">Get started free</div>
+      <div class="form-title">Create your<br>account</div>
+      <div class="form-sub">Already have an account? <a href="fashfiesta-login.html">Log in →</a></div>
+    </div>
+
+    <!-- Role Selector -->
+    <div class="role-selector fade-up d3">
+      <div class="role-sel-label">I want to join as…</div>
+      <div class="role-cards">
+        <div class="role-card active" onclick="selectRole('customer', this)">
+          <div class="role-check-dot"></div>
+          <span class="role-icon">🛍️</span>
+          <div class="role-name">Customer</div>
+          <div class="role-hint">Shop & discover</div>
+        </div>
+        <div class="role-card" onclick="selectRole('seller', this)">
+          <div class="role-check-dot"></div>
+          <span class="role-icon">🏪</span>
+          <div class="role-name">Seller</div>
+          <div class="role-hint">Open a store</div>
+        </div>
+        <div class="role-card" onclick="selectRole('rider', this)">
+          <div class="role-check-dot"></div>
+          <span class="role-icon">🛵</span>
+          <div class="role-name">Rider</div>
+          <div class="role-hint">Start earning</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <form onsubmit="handleSignup(event)" class="fade-up d4" id="mainForm">
+
+      <!-- ===== PERSONAL INFO (ALL ROLES) ===== -->
+      <div class="section-divider"><span>Personal Details</span></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="field-label">First Name <span class="field-required">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">👤</span>
+            <input type="text" class="field-input" placeholder="Priya" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Last Name <span class="field-required">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">👤</span>
+            <input type="text" class="field-input" placeholder="Sharma" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Email Address <span class="field-required">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">✉</span>
+            <input type="email" class="field-input" placeholder="you@example.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Phone Number <span class="field-required">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">📱</span>
+            <input type="tel" class="field-input" placeholder="+91 98765 43210" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Password <span class="field-required">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">🔒</span>
+            <input type="password" class="field-input" id="pwField" placeholder="Min. 8 characters" required oninput="checkStrength(this.value)">
+            <button type="button" class="toggle-pw" onclick="togglePw('pwField',this)">👁</button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwBar"></div></div>
+            <div class="pw-strength-text" id="pwText"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Confirm Password <span class="field-required">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">🔒</span>
+            <input type="password" class="field-input" id="pwConfirm" placeholder="Repeat password" required>
+            <button type="button" class="toggle-pw" onclick="togglePw('pwConfirm',this)">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Date of Birth</label>
+          <div class="field-wrap">
+            <span class="field-icon">🎂</span>
+            <input type="date" class="field-input" max="2006-01-01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Gender</label>
+          <div class="field-wrap">
+            <span class="field-icon">🪪</span>
+            <select class="field-input">
+              <option value="" disabled selected>Select gender</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Non-binary</option>
+              <option>Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ADDRESS (ALL ROLES) ===== -->
+      <div class="section-divider"><span id="addressLabel">Delivery Address</span></div>
+      <div class="form-grid">
+        <div class="form-group span2">
+          <label class="field-label">Address Line 1 <span class="field-required">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">🏠</span>
+            <input type="text" class="field-input" placeholder="House / Flat no., Street name" required>
+          </div>
+        </div>
+        <div class="form-group span2">
+          <label class="field-label">Address Line 2</label>
+          <div class="field-wrap">
+            <span class="field-icon">🏠</span>
+            <input type="text" class="field-input" placeholder="Area, Landmark (optional)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">City <span class="field-required">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">🏙️</span>
+            <input type="text" class="field-input" placeholder="Mumbai" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">State <span class="field-required">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">📍</span>
+            <select class="field-input" required>
+              <option value="" disabled selected>Select state</option>
+              <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+              <option>Bihar</option><option>Chhattisgarh</option><option>Delhi</option>
+              <option>Goa</option><option>Gujarat</option><option>Haryana</option>
+              <option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option>
+              <option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+              <option>Manipur</option><option>Meghalaya</option><option>Mizoram</option>
+              <option>Nagaland</option><option>Odisha</option><option>Punjab</option>
+              <option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option>
+              <option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option>
+              <option>Uttarakhand</option><option>West Bengal</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">PIN Code <span class="field-required">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">📮</span>
+            <input type="text" class="field-input" placeholder="400001" maxlength="6" pattern="\d{6}" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Country</label>
+          <div class="field-wrap">
+            <span class="field-icon">🌏</span>
+            <input type="text" class="field-input" value="India" readonly style="background:#faf7f2; color: var(--muted);">
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CUSTOMER-SPECIFIC ===== -->
+      <div id="customerSection" class="dynamic-section visible">
+        <div class="section-divider"><span>Shopping Preferences</span></div>
+        <div class="form-grid">
+          <div class="form-group span2">
+            <label class="field-label">Fashion Interests</label>
+            <div class="field-wrap">
+              <span class="field-icon">👗</span>
+              <select class="field-input">
+                <option value="" disabled selected>Select your primary interest</option>
+                <option>Women's Fashion</option>
+                <option>Men's Fashion</option>
+                <option>Kids & Baby</option>
+                <option>Ethnic & Traditional</option>
+                <option>Accessories & Jewellery</option>
+                <option>Sportswear & Athleisure</option>
+                <option>All of the above</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Preferred Size (Tops)</label>
+            <div class="field-wrap">
+              <span class="field-icon">📏</span>
+              <select class="field-input">
+                <option value="" disabled selected>Choose size</option>
+                <option>XS</option><option>S</option><option>M</option>
+                <option>L</option><option>XL</option><option>XXL</option><option>3XL</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Preferred Budget</label>
+            <div class="field-wrap">
+              <span class="field-icon">💰</span>
+              <select class="field-input">
+                <option value="" disabled selected>Select range</option>
+                <option>Under ₹500</option>
+                <option>₹500 – ₹1,500</option>
+                <option>₹1,500 – ₹5,000</option>
+                <option>₹5,000+</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Referral Code</label>
+            <div class="field-wrap">
+              <span class="field-icon">🎁</span>
+              <input type="text" class="field-input" placeholder="Optional code">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">How did you hear about us?</label>
+            <div class="field-wrap">
+              <span class="field-icon">📣</span>
+              <select class="field-input">
+                <option value="" disabled selected>Choose one</option>
+                <option>Instagram</option><option>Facebook</option>
+                <option>Friend / Family</option><option>Google Search</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SELLER-SPECIFIC ===== -->
+      <div id="sellerSection" class="dynamic-section">
+        <div class="section-divider"><span>Store Details</span></div>
+        <div class="form-grid">
+          <div class="form-group span2">
+            <label class="field-label">Store / Business Name <span class="field-required">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">🏪</span>
+              <input type="text" class="field-input" placeholder="e.g. Riya's Boutique">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Business Type <span class="field-required">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">🏷️</span>
+              <select class="field-input">
+                <option value="" disabled selected>Select type</option>
+                <option>Sole Proprietor</option>
+                <option>Partnership</option>
+                <option>Private Limited</option>
+                <option>LLP</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Category of Products <span class="field-required">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">👗</span>
+              <select class="field-input">
+                <option value="" disabled selected>Primary category</option>
+                <option>Women's Fashion</option>
+                <option>Men's Fashion</option>
+                <option>Kids & Baby</option>
+                <option>Ethnic Wear</option>
+                <option>Accessories</option>
+                <option>Footwear</option>
+                <option>Multi-category</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">GST Number</label>
+            <div class="field-wrap">
+              <span class="field-icon">📜</span>
+              <input type="text" class="field-input" placeholder="22AAAAA0000A1Z5" maxlength="15">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">PAN Number <span class="field-required">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">🪪</span>
+              <input type="text" class="field-input" placeholder="ABCDE1234F" maxlength="10">
+            </div>
+          </div>
+          <div class="form-group span2">
+            <label class="field-label">Store Address (if different from above)</label>
+            <div class="field-wrap">
+              <span class="field-icon">📍</span>
+              <input type="text" class="field-input" placeholder="Shop no., building, area…">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Bank Account Number</label>
+            <div class="field-wrap">
+              <span class="field-icon">🏦</span>
+              <input type="text" class="field-input" placeholder="For payouts">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">IFSC Code</label>
+            <div class="field-wrap">
+              <span class="field-icon">🏦</span>
+              <input type="text" class="field-input" placeholder="SBIN0000123" maxlength="11">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Expected Monthly Listings</label>
+            <div class="field-wrap">
+              <span class="field-icon">📦</span>
+              <select class="field-input">
+                <option value="" disabled selected>Approx. items</option>
+                <option>1 – 20</option><option>21 – 50</option>
+                <option>51 – 100</option><option>100+</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Social Media Handle</label>
+            <div class="field-wrap">
+              <span class="field-icon">📸</span>
+              <input type="text" class="field-input" placeholder="@yourboutique">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== RIDER-SPECIFIC ===== -->
+      <div id="riderSection" class="dynamic-section">
+        <div class="section-divider"><span>Rider Details</span></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="field-label">Aadhaar Number <span class="field-required">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">🪪</span>
+              <input type="text" class="field-input" placeholder="XXXX XXXX XXXX" maxlength="14">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">PAN Number <span class="field-required">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">📜</span>
+              <input type="text" class="field-input" placeholder="ABCDE1234F" maxlength="10">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Driving Licence No. <span class="field-required">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">🪪</span>
+              <input type="text" class="field-input" placeholder="MH0120200012345">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Licence Expiry Date <span class="field-required">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">📅</span>
+              <input type="date" class="field-input" min="2025-01-01">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Vehicle Type <span class="field-required">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">🛵</span>
+              <select class="field-input">
+                <option value="" disabled selected>Select vehicle</option>
+                <option>Motorbike (< 150cc)</option>
+                <option>Motorbike (150cc+)</option>
+                <option>Electric Scooter</option>
+                <option>Bicycle</option>
+                <option>Car</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Vehicle Registration No.</label>
+            <div class="field-wrap">
+              <span class="field-icon">🏍️</span>
+              <input type="text" class="field-input" placeholder="MH12AB1234">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Availability</label>
+            <div class="field-wrap">
+              <span class="field-icon">⏰</span>
+              <select class="field-input">
+                <option value="" disabled selected>Working hours</option>
+                <option>Morning (6 AM – 12 PM)</option>
+                <option>Afternoon (12 PM – 6 PM)</option>
+                <option>Evening (6 PM – 11 PM)</option>
+                <option>Full Day (flexible)</option>
+                <option>Weekends only</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Emergency Contact Name</label>
+            <div class="field-wrap">
+              <span class="field-icon">👥</span>
+              <input type="text" class="field-input" placeholder="Full name">
+            </div>
+          </div>
+          <div class="form-group span2">
+            <label class="field-label">Emergency Contact Phone</label>
+            <div class="field-wrap">
+              <span class="field-icon">📞</span>
+              <input type="tel" class="field-input" placeholder="+91 98765 43210">
+            </div>
+          </div>
+          <div class="form-group span2">
+            <label class="field-label">Bank Account Number (for earnings)</label>
+            <div class="field-wrap">
+              <span class="field-icon">🏦</span>
+              <input type="text" class="field-input" placeholder="Account number">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">IFSC Code</label>
+            <div class="field-wrap">
+              <span class="field-icon">🏦</span>
+              <input type="text" class="field-input" placeholder="SBIN0000123" maxlength="11">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">UPI ID (optional)</label>
+            <div class="field-wrap">
+              <span class="field-icon">💸</span>
+              <input type="text" class="field-input" placeholder="name@upi">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Terms -->
+      <div class="terms-wrap fade-up d5">
+        <input type="checkbox" id="terms" required>
+        <label class="terms-label" for="terms">
+          I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I confirm all information provided is accurate.
+        </label>
+      </div>
+
+      <button type="submit" class="submit-btn fade-up d6" id="submitBtn">Create Account →</button>
+    </form>
+
+    <div class="divider fade-up d6">or sign up with</div>
+    <button class="google-btn fade-up d7" onclick="googleSignup()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+  (function anim(){rx+=(mx-rx)*0.15;ry+=(my-ry)*0.15;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(anim);})();
+  document.querySelectorAll('a,button,input,label,select').forEach(el=>{el.addEventListener('mouseenter',()=>ring.classList.add('hover'));el.addEventListener('mouseleave',()=>ring.classList.remove('hover'));});
+
+  let currentRole = 'customer';
+
+  const brandData = {
+    customer: {
+      eyebrow: 'Join thousands of shoppers',
+      headline: 'Your next <em>favourite</em><br>outfit is one<br>tap away.',
+      sub: 'Discover local boutiques, get fashion delivered in under an hour, and never miss a style moment again.',
+      benefits: [
+        ['Hyper-local delivery', '— from boutique shelf to your door in under 60 minutes'],
+        ['Curated collections', '— handpicked styles from 2,400+ local vendors'],
+        ['Exclusive drops', '— early access to new arrivals before they sell out'],
+      ],
+      addressLabel: 'Delivery Address',
+      submitLabel: 'Create Customer Account →',
+    },
+    seller: {
+      eyebrow: 'Grow your boutique online',
+      headline: 'Reach <em>thousands</em><br>of customers<br>near you.',
+      sub: 'List your products, manage orders effortlessly, and get paid — all from one beautiful dashboard.',
+      benefits: [
+        ['Zero commission for 3 months', '— launch your store risk-free'],
+        ['Smart inventory tools', '— manage stock, pricing and promotions'],
+        ['Instant payouts', '— earnings transferred within 24 hours'],
+      ],
+      addressLabel: 'Store / Pickup Address',
+      submitLabel: 'Create Seller Account →',
+    },
+    rider: {
+      eyebrow: 'Earn on your schedule',
+      headline: 'Deliver style,<br>earn <em>daily</em>,<br>ride free.',
+      sub: 'Join our fleet of delivery riders and start earning with flexible hours, fuel bonuses, and instant payouts.',
+      benefits: [
+        ['₹500+ daily earnings', '— top riders earn consistently with surge bonuses'],
+        ['Flexible hours', '— go online and offline whenever you want'],
+        ['Fuel allowance', '— get reimbursed for every kilometre you cover'],
+      ],
+      addressLabel: 'Home Address',
+      submitLabel: 'Create Rider Account →',
+    },
+  };
+
+  function selectRole(role, el) {
+    currentRole = role;
+    document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+
+    // Toggle dynamic sections
+    document.getElementById('customerSection').classList.toggle('visible', role === 'customer');
+    document.getElementById('sellerSection').classList.toggle('visible', role === 'seller');
+    document.getElementById('riderSection').classList.toggle('visible', role === 'rider');
+
+    // Update brand panel
+    const d = brandData[role];
+    document.getElementById('brandEyebrow').textContent = d.eyebrow;
+    document.getElementById('brandHeadline').innerHTML = d.headline;
+    document.getElementById('brandSub').textContent = d.sub;
+    document.getElementById('addressLabel').textContent = d.addressLabel;
+    document.getElementById('submitBtn').textContent = d.submitLabel;
+
+    const benefitsEl = document.getElementById('brandBenefits');
+    benefitsEl.innerHTML = d.benefits.map((b, i) =>
+      `<div class="benefit-item" style="transition-delay:${i*0.1}s">
+        <div class="benefit-dot"></div>
+        <div class="benefit-text"><strong>${b[0]}</strong> ${b[1]}</div>
+      </div>`
+    ).join('');
+    // Trigger animation
+    requestAnimationFrame(() => {
+      benefitsEl.querySelectorAll('.benefit-item').forEach(b => b.classList.add('visible'));
+    });
+
+    // Scroll form back to top
+    document.getElementById('formPanel').scrollTop = 0;
+  }
+
+  function togglePw(id, btn) {
+    const f = document.getElementById(id);
+    f.type = f.type === 'password' ? 'text' : 'password';
+    btn.textContent = f.type === 'password' ? '👁' : '🙈';
+  }
+
+  function checkStrength(val) {
+    const bar = document.getElementById('pwBar');
+    const text = document.getElementById('pwText');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { w:'0%', c:'transparent', t:'' },
+      { w:'25%', c:'#C4603A', t:'Weak' },
+      { w:'50%', c:'#E8A64A', t:'Fair' },
+      { w:'75%', c:'#8B9E7C', t:'Good' },
+      { w:'100%', c:'#5A9E6A', t:'Strong ✓' },
+    ];
+    const l = levels[score];
+    bar.style.width = l.w;
+    bar.style.background = l.c;
+    text.textContent = l.t;
+    text.style.color = l.c;
+  }
+
+  function handleSignup(e) {
+    e.preventDefault();
+    const pw = document.getElementById('pwField').value;
+    const confirm = document.getElementById('pwConfirm').value;
+    if (pw !== confirm) { showToast('⚠️ Passwords do not match!'); return; }
+    const icons = { customer:'🛍️', seller:'🏪', rider:'🛵' };
+    const labels = { customer:'Customer', seller:'Seller', rider:'Rider' };
+    showToast(`${icons[currentRole]} ${labels[currentRole]} account created! Welcome to Fashfiesta 🎉`);
+    setTimeout(() => window.location.href = 'fashfiesta-main.html', 2200);
+  }
+
+  function googleSignup() { showToast('🔑 Redirecting to Google…'); }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>

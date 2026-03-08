@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rate Your Order — Fashfiesta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cream: #FAF7F2; --warm-white: #FFF9F2;
+  --ink: #1A1108; --espresso: #2D1B00;
+  --caramel: #C8752A; --gold: #E8A64A;
+  --blush: #F2DDD1; --sage: #8B9E7C;
+  --terracotta: #C4603A; --muted: #7A6E63;
+  --border: rgba(26,17,8,0.1);
+  --star-on: #E8A64A; --star-off: #E8D5BE;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream); color: var(--ink);
+  min-height: 100vh; cursor: none;
+  overflow-x: hidden;
+}
+
+/* ── Cursor ── */
+.cursor { position:fixed; width:10px; height:10px; background:var(--caramel); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:transform 0.1s; }
+.cursor-ring { position:fixed; width:36px; height:36px; border:1.5px solid var(--caramel); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:all 0.15s ease; opacity:0.6; }
+.cursor-ring.hover { transform:translate(-50%,-50%) scale(1.6); opacity:0.25; background:rgba(200,117,42,0.08); }
+
+/* ── Topbar ── */
+.topbar {
+  background:rgba(250,247,242,0.94); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 5%; height:64px;
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:100;
+}
+.topbar-logo { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:900; color:var(--ink); text-decoration:none; }
+.topbar-logo span { color:var(--caramel); font-style:italic; }
+.topbar-right { display:flex; align-items:center; gap:0.5rem; }
+.order-chip { background:var(--blush); color:var(--terracotta); padding:0.3rem 0.85rem; border-radius:50px; font-size:0.72rem; font-weight:700; letter-spacing:0.05em; }
+
+/* ── Hero delivery confirm ── */
+.delivery-hero {
+  background: linear-gradient(135deg, var(--espresso) 0%, #3D2200 55%, var(--terracotta) 100%);
+  padding: 3rem 5% 0;
+  position: relative; overflow: hidden;
+}
+.delivery-hero::before {
+  content:''; position:absolute; width:500px; height:500px; border-radius:50%;
+  background:rgba(255,255,255,0.03); right:-150px; top:-150px; pointer-events:none;
+}
+.delivery-hero::after {
+  content:''; position:absolute; width:300px; height:300px; border-radius:50%;
+  background:rgba(232,166,74,0.08); left:-80px; bottom:-80px; pointer-events:none;
+}
+
+.hero-inner {
+  max-width:900px; margin:0 auto;
+  display:grid; grid-template-columns:1fr auto; align-items:end; gap:2rem;
+  position:relative; z-index:1;
+}
+
+.confetti-row {
+  display:flex; gap:0.4rem; margin-bottom:1rem;
+  animation:fadeUp 0.5s ease both;
+}
+.conf { font-size:1.2rem; animation:wiggle 1s ease both; }
+.conf:nth-child(2) { animation-delay:0.1s; }
+.conf:nth-child(3) { animation-delay:0.2s; }
+.conf:nth-child(4) { animation-delay:0.3s; }
+@keyframes wiggle { 0%{transform:scale(0) rotate(-30deg)} 60%{transform:scale(1.2) rotate(10deg)} 100%{transform:scale(1) rotate(0)} }
+
+.hero-tag {
+  display:inline-flex; align-items:center; gap:0.4rem;
+  background:rgba(232,166,74,0.2); color:var(--gold);
+  border:1px solid rgba(232,166,74,0.3);
+  padding:0.3rem 0.85rem; border-radius:50px;
+  font-size:0.72rem; font-weight:700; letter-spacing:0.07em;
+  text-transform:uppercase; margin-bottom:1rem;
+  animation:fadeUp 0.5s 0.1s ease both;
+}
+.hero-tag::before { content:'●'; font-size:0.45rem; color:var(--gold); animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.hero-title {
+  font-family:'Playfair Display', serif;
+  font-size:clamp(1.8rem, 4vw, 2.8rem);
+  font-weight:900; color:#fff; line-height:1.1;
+  margin-bottom:0.75rem; letter-spacing:-0.02em;
+  animation:fadeUp 0.5s 0.15s ease both;
+}
+.hero-title em { font-style:italic; color:var(--gold); }
+
+.hero-sub {
+  color:rgba(255,255,255,0.6); font-size:0.9rem; line-height:1.6;
+  max-width:420px; margin-bottom:2rem;
+  animation:fadeUp 0.5s 0.2s ease both;
+}
+
+/* Order card floating on hero */
+.order-card-wrapper {
+  animation:fadeUp 0.6s 0.25s ease both;
+}
+.order-mini-card {
+  background:rgba(255,255,255,0.08); backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:20px; padding:1.25rem;
+  display:flex; gap:1rem; align-items:center;
+  min-width:260px;
+}
+.order-product-img { 
+  width:64px; height:80px; border-radius:14px;
+  object-fit:cover; background:var(--blush); flex-shrink:0;
+}
+/* .order-product-info {} */
+.order-product-name { font-weight:700; color:#fff; font-size:0.9rem; margin-bottom:0.2rem; line-height:1.3; }
+.order-product-meta { font-size:0.72rem; color:rgba(255,255,255,0.5); margin-bottom:0.5rem; }
+.order-product-price { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:700; color:var(--gold); }
+
+/* Wave separator */
+.wave-sep {
+  width:100%; display:block; margin-top:-2px;
+  color:var(--cream);
+}
+
+/* ── Main content ── */
+.main-content {
+  max-width:900px; margin:0 auto; padding:2rem 5% 140px;
+}
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── Decision buttons ── */
+.decision-row {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:1rem; margin-bottom:2rem;
+  animation:fadeUp 0.6s 0.3s ease both;
+}
+.decision-btn {
+  background:#fff; border:2px solid var(--border);
+  border-radius:22px; padding:1.5rem;
+  display:flex; flex-direction:column; align-items:center; gap:0.6rem;
+  cursor:none; transition:all 0.3s; text-align:center;
+  position:relative; overflow:hidden;
+}
+.decision-btn::before {
+  content:''; position:absolute; inset:0;
+  opacity:0; transition:opacity 0.3s;
+}
+.decision-btn.return::before { background:linear-gradient(135deg, rgba(196,96,58,0.06), transparent); }
+.decision-btn.exchange::before { background:linear-gradient(135deg, rgba(139,158,124,0.08), transparent); }
+.decision-btn:hover { transform:translateY(-4px); }
+.decision-btn.return:hover { border-color:var(--terracotta); box-shadow:0 12px 40px rgba(196,96,58,0.15); }
+.decision-btn.exchange:hover { border-color:var(--sage); box-shadow:0 12px 40px rgba(139,158,124,0.15); }
+.decision-btn::before { opacity:1; }
+
+.decision-icon {
+  width:54px; height:54px; border-radius:16px;
+  display:flex; align-items:center; justify-content:center; font-size:1.5rem;
+  transition:transform 0.3s;
+}
+.decision-btn.return .decision-icon { background:#fdecea; }
+.decision-btn.exchange .decision-icon { background:#edf3ea; }
+.decision-btn:hover .decision-icon { transform:scale(1.12) rotate(-5deg); }
+.decision-label { font-weight:800; font-size:0.95rem; }
+.decision-btn.return .decision-label { color:var(--terracotta); }
+.decision-btn.exchange .decision-label { color:var(--sage); }
+.decision-desc { font-size:0.75rem; color:var(--muted); line-height:1.4; }
+.decision-btn .decision-arrow {
+  position:absolute; top:1rem; right:1rem;
+  font-size:0.8rem; color:var(--muted); opacity:0;
+  transform:translateX(-4px); transition:all 0.25s;
+}
+.decision-btn:hover .decision-arrow { opacity:1; transform:translateX(0); }
+
+/* ── Section heading ── */
+.section-heading {
+  display:flex; align-items:center; gap:0.75rem; margin-bottom:1.5rem;
+}
+.section-heading-icon {
+  width:38px; height:38px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+  flex-shrink:0;
+}
+.section-heading-text { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:800; }
+.section-heading-sub { font-size:0.75rem; color:var(--muted); margin-top:1px; }
+
+/* ── Review block ── */
+.review-block {
+  background:#fff; border:1px solid var(--border);
+  border-radius:26px; padding:1.75rem 2rem;
+  margin-bottom:1.25rem;
+  animation:fadeUp 0.6s ease both;
+  position:relative; overflow:hidden;
+}
+.review-block::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:4px;
+  border-radius:4px 0 0 4px;
+}
+.review-block.product::before { background:var(--caramel); }
+.review-block.shop::before { background:var(--sage); }
+.review-block.rider::before { background:var(--terracotta); }
+
+/* ── Star Rating ── */
+.star-group {
+  display:flex; gap:0.25rem; margin-bottom:0.5rem;
+}
+.star {
+  font-size:1.6rem; cursor:none; transition:transform 0.15s;
+  color:var(--star-off); user-select:none; line-height:1;
+  display:inline-block;
+}
+.star.lit { color:var(--star-on); }
+.star:hover { transform:scale(1.2) rotate(-5deg); }
+.star-label {
+  font-size:0.78rem; color:var(--muted); font-weight:600; margin-left:0.25rem;
+  transition:color 0.2s; min-height:1.2em;
+}
+
+/* ── Parameter ratings ── */
+.param-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:1rem 1.5rem;
+  margin-top:1.25rem;
+}
+.param-item { display:flex; flex-direction:column; gap:0.4rem; }
+.param-label {
+  font-size:0.72rem; font-weight:700; color:var(--muted);
+  letter-spacing:0.06em; text-transform:uppercase;
+  display:flex; align-items:center; gap:0.35rem;
+}
+.param-label span { font-size:0.85rem; }
+.param-stars { display:flex; gap:0.15rem; }
+.param-star {
+  font-size:1.15rem; cursor:none; color:var(--star-off);
+  transition:transform 0.15s, color 0.1s; user-select:none;
+}
+.param-star.lit { color:var(--star-on); }
+.param-star:hover { transform:scale(1.2); }
+
+/* ── Quick tags ── */
+.quick-tags { display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:1rem; }
+.q-tag {
+  padding:0.35rem 0.8rem; border-radius:50px;
+  border:1.5px solid var(--border); background:var(--cream);
+  font-size:0.75rem; font-weight:600; cursor:none;
+  transition:all 0.2s; color:var(--muted);
+  font-family:'DM Sans',sans-serif;
+}
+.q-tag.active { border-color:var(--caramel); background:var(--blush); color:var(--terracotta); }
+.q-tag:hover:not(.active) { border-color:var(--gold); color:var(--ink); }
+
+/* ── Textarea ── */
+.review-textarea {
+  width:100%; margin-top:1rem;
+  padding:0.85rem 1rem;
+  background:var(--cream); border:1.5px solid var(--border);
+  border-radius:14px; outline:none;
+  font-family:'DM Sans',sans-serif; font-size:0.88rem; color:var(--ink);
+  resize:vertical; min-height:80px; max-height:160px;
+  transition:border-color 0.2s; cursor:none; line-height:1.6;
+}
+.review-textarea:focus { border-color:var(--caramel); background:#fff; box-shadow:0 0 0 3px rgba(200,117,42,0.1); }
+.review-textarea::placeholder { color:var(--muted); }
+.char-count { text-align:right; font-size:0.68rem; color:var(--muted); margin-top:0.3rem; }
+
+/* ── Photo upload strip ── */
+.photo-strip { display:flex; gap:0.6rem; margin-top:1rem; align-items:center; flex-wrap:wrap; }
+.photo-thumb {
+  width:60px; height:60px; border-radius:12px;
+  border:1.5px dashed var(--border); background:var(--cream);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.1rem; cursor:none; transition:all 0.25s; position:relative;
+  overflow:hidden;
+}
+.photo-thumb:hover { border-color:var(--caramel); background:var(--blush); }
+.photo-thumb img { width:100%; height:100%; object-fit:cover; display:none; }
+.photo-thumb.filled img { display:block; }
+.photo-thumb.filled .plus-icon { display:none; }
+.photo-thumb input[type=file] { position:absolute; inset:0; opacity:0; cursor:none; }
+.photo-strip-label { font-size:0.72rem; color:var(--muted); }
+
+/* ── Rider card ── */
+.rider-card {
+  display:flex; align-items:center; gap:1rem; margin-bottom:1.25rem;
+  background:var(--cream); border-radius:18px; padding:1rem 1.25rem;
+}
+.rider-avatar {
+  width:52px; height:52px; border-radius:50%;
+  background:linear-gradient(135deg, var(--blush), var(--gold));
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.5rem; flex-shrink:0;
+}
+.rider-name { font-weight:700; font-size:0.95rem; margin-bottom:0.15rem; }
+.rider-meta { font-size:0.75rem; color:var(--muted); display:flex; align-items:center; gap:0.5rem; }
+.rider-badge {
+  background:#edf3ea; color:var(--sage); padding:0.15rem 0.55rem;
+  border-radius:50px; font-size:0.65rem; font-weight:700; letter-spacing:0.04em;
+}
+
+/* ── Submit bar ── */
+.submit-bar {
+  position:fixed; bottom:0; left:0; right:0;
+  background:rgba(250,247,242,0.97); backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:1rem 5%;
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  z-index:200;
+}
+.submit-info strong { display:block; font-size:0.92rem; font-weight:700; }
+.submit-info span { font-size:0.75rem; color:var(--muted); }
+.submit-actions { display:flex; gap:0.75rem; align-items:center; }
+.btn-skip {
+  padding:0.6rem 1.2rem; border:1.5px solid var(--border);
+  background:none; color:var(--muted); border-radius:50px;
+  font-family:'DM Sans',sans-serif; font-size:0.82rem; font-weight:500;
+  cursor:none; transition:all 0.2s;
+}
+.btn-skip:hover { border-color:var(--muted); color:var(--ink); }
+.btn-submit {
+  padding:0.65rem 2rem; background:var(--caramel); color:#fff; border:none;
+  border-radius:50px; font-family:'DM Sans',sans-serif; font-size:0.9rem;
+  font-weight:700; cursor:none; transition:all 0.25s;
+  box-shadow:0 4px 20px rgba(200,117,42,0.3);
+  display:flex; align-items:center; gap:0.5rem;
+}
+.btn-submit:hover { background:var(--espresso); transform:translateY(-2px); box-shadow:0 8px 28px rgba(200,117,42,0.35); }
+
+/* ── Success overlay ── */
+.success-overlay {
+  position:fixed; inset:0; background:rgba(250,247,242,0.97);
+  backdrop-filter:blur(16px); z-index:500;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity 0.4s;
+  text-align:center; padding:2rem;
+}
+.success-overlay.show { opacity:1; pointer-events:all; }
+.success-burst { font-size:5rem; animation:burstIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both; }
+@keyframes burstIn { from{transform:scale(0) rotate(-30deg)} to{transform:scale(1) rotate(0)} }
+.success-title { font-family:'Playfair Display',serif; font-size:2rem; font-weight:900; margin:1rem 0 0.5rem; }
+.success-sub { color:var(--muted); font-size:0.95rem; max-width:340px; line-height:1.6; margin-bottom:2rem; }
+.success-points {
+  display:inline-flex; align-items:center; gap:0.5rem;
+  background:var(--blush); color:var(--terracotta);
+  padding:0.5rem 1.25rem; border-radius:50px;
+  font-size:0.85rem; font-weight:700; margin-bottom:2rem;
+}
+.btn-done {
+  padding:0.75rem 2.5rem; background:var(--caramel); color:#fff; border:none;
+  border-radius:50px; font-family:'DM Sans',sans-serif; font-size:0.95rem;
+  font-weight:700; cursor:none; transition:all 0.25s;
+  box-shadow:0 6px 24px rgba(200,117,42,0.3);
+}
+.btn-done:hover { background:var(--espresso); transform:translateY(-2px); }
+
+/* ── Return/Exchange modal ── */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(26,17,8,0.5); backdrop-filter:blur(6px);
+  z-index:400; display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity 0.3s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal-sheet {
+  background:var(--warm-white); border-radius:28px 28px 0 0;
+  padding:2rem 2rem 2.5rem; width:100%; max-width:600px;
+  transform:translateY(100%); transition:transform 0.4s cubic-bezier(0.34,1.2,0.64,1);
+}
+.modal-overlay.open .modal-sheet { transform:translateY(0); }
+.sheet-handle { width:36px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 1.5rem; }
+.sheet-title { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:800; margin-bottom:0.35rem; }
+.sheet-sub { font-size:0.82rem; color:var(--muted); margin-bottom:1.5rem; }
+
+.reason-grid { display:flex; flex-direction:column; gap:0.6rem; margin-bottom:1.25rem; }
+.reason-opt {
+  display:flex; align-items:center; gap:0.85rem; padding:0.9rem 1rem;
+  background:var(--cream); border:1.5px solid var(--border); border-radius:14px;
+  cursor:none; transition:all 0.2s;
+}
+.reason-opt:hover { border-color:var(--caramel); background:var(--blush); }
+.reason-opt.selected { border-color:var(--caramel); background:var(--blush); }
+.reason-radio {
+  width:18px; height:18px; border-radius:50%; border:2px solid var(--border);
+  flex-shrink:0; transition:all 0.2s; position:relative;
+  background:#fff;
+}
+.reason-opt.selected .reason-radio { border-color:var(--caramel); background:var(--caramel); }
+.reason-opt.selected .reason-radio::after {
+  content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:6px; height:6px; border-radius:50%; background:#fff;
+}
+.reason-text { font-size:0.88rem; font-weight:600; }
+.reason-emoji { font-size:1.1rem; }
+
+.sheet-textarea {
+  width:100%; padding:0.8rem 1rem;
+  background:var(--cream); border:1.5px solid var(--border); border-radius:14px;
+  outline:none; font-family:'DM Sans',sans-serif; font-size:0.88rem;
+  color:var(--ink); resize:none; height:80px;
+  transition:border-color 0.2s; cursor:none; margin-bottom:1.25rem;
+}
+.sheet-textarea:focus { border-color:var(--caramel); }
+.sheet-actions { display:flex; gap:0.75rem; }
+.sheet-cancel { flex:1; padding:0.7rem; border:1.5px solid var(--border); background:none; color:var(--muted); border-radius:50px; font-family:'DM Sans',sans-serif; font-size:0.85rem; font-weight:500; cursor:none; transition:all 0.2s; }
+.sheet-cancel:hover { border-color:var(--ink); color:var(--ink); }
+.sheet-confirm { flex:2; padding:0.7rem; background:var(--caramel); color:#fff; border:none; border-radius:50px; font-family:'DM Sans',sans-serif; font-size:0.88rem; font-weight:700; cursor:none; transition:all 0.25s; }
+.sheet-confirm:hover { background:var(--espresso); }
+
+/* ── Toast ── */
+.toast {
+  position:fixed; top:80px; right:5%; z-index:600;
+  background:var(--ink); color:#fff; padding:0.7rem 1.2rem;
+  border-radius:16px; font-size:0.85rem; font-weight:500;
+  display:flex; align-items:center; gap:0.5rem;
+  box-shadow:0 8px 32px rgba(26,17,8,0.2);
+  transform:translateX(120%); transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.toast.show { transform:translateX(0); }
+
+/* ── Divider ── */
+.divider { border:none; border-top:1px solid var(--border); margin:1.5rem 0; }
+
+@media(max-width:640px){
+  .param-grid { grid-template-columns:1fr; }
+  .decision-row { grid-template-columns:1fr; }
+  .hero-inner { grid-template-columns:1fr; }
+  .order-card-wrapper { display:none; }
+  .submit-bar { flex-direction:column; align-items:stretch; }
+  .submit-actions { justify-content:flex-end; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Topbar -->
+<header class="topbar">
+  <a href="index.html" class="topbar-logo">Fash<span>fiesta</span></a>
+  <div class="topbar-right">
+    <span class="order-chip">Order #FF-28471</span>
+  </div>
+</header>
+
+<!-- Delivery Hero -->
+<div class="delivery-hero">
+  <div class="hero-inner">
+    <div>
+      <div class="confetti-row">
+        <span class="conf">🎉</span>
+        <span class="conf">✨</span>
+        <span class="conf">🛵</span>
+        <span class="conf">🎊</span>
+      </div>
+      <div class="hero-tag">✓ Delivered Successfully</div>
+      <h1 class="hero-title">Your order arrived<br><em>in 42 minutes!</em></h1>
+      <p class="hero-sub">Hope you love it! Share how it went — your feedback helps local vendors and riders improve every day.</p>
+    </div>
+    <div class="order-card-wrapper">
+      <div class="order-mini-card">
+        <img class="order-product-img" src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=200&q=80" alt="Product" onerror="this.style.background='linear-gradient(135deg,#F2DDD1,#C8752A44)'">
+        <div class="order-product-info">
+          <div class="order-product-name">Floral Wrap Midi Dress</div>
+          <div class="order-product-meta">Mia's Boutique · Size M</div>
+          <div class="order-product-price">₹1,850</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <svg class="wave-sep" viewBox="0 0 1440 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,48 L0,20 C120,48 240,8 360,20 C480,32 600,48 720,40 C840,32 960,8 1080,16 C1200,24 1320,40 1440,32 L1440,48 Z"/>
+  </svg>
+</div>
+
+<!-- Main -->
+<div class="main-content">
+
+  <!-- Keep or Return -->
+  <div style="animation:fadeUp 0.5s 0.2s ease both;opacity:0;animation-fill-mode:both">
+    <div class="section-heading" style="margin-bottom:1rem">
+      <div class="section-heading-icon" style="background:var(--blush)">🤔</div>
+      <div>
+        <div class="section-heading-text">How's the product?</div>
+        <div class="section-heading-sub">Need to send it back or swap for another?</div>
+      </div>
+    </div>
+    <div class="decision-row">
+      <button class="decision-btn return" onclick="openModal('return')">
+        <div class="decision-icon">↩️</div>
+        <div class="decision-label">Return</div>
+        <div class="decision-desc">Product isn't right — initiate a refund</div>
+        <span class="decision-arrow">→</span>
+      </button>
+      <button class="decision-btn exchange" onclick="openModal('exchange')">
+        <div class="decision-icon">🔄</div>
+        <div class="decision-label">Exchange</div>
+        <div class="decision-desc">Swap for a different size or colour</div>
+        <span class="decision-arrow">→</span>
+      </button>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ── PRODUCT REVIEW ── -->
+  <div style="animation:fadeUp 0.5s 0.3s ease both;opacity:0;animation-fill-mode:both">
+    <div class="section-heading">
+      <div class="section-heading-icon" style="background:var(--blush)">👗</div>
+      <div>
+        <div class="section-heading-text">Rate the Product</div>
+        <div class="section-heading-sub">Floral Wrap Midi Dress · Mia's Boutique</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-block product" style="animation:fadeUp 0.5s 0.35s ease both;opacity:0;animation-fill-mode:both">
+    <!-- Overall star -->
+    <div style="margin-bottom:1.25rem">
+      <div style="font-size:0.72rem;font-weight:700;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.6rem">Overall Rating</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <div class="star-group" id="productStars">
+          <span class="star" data-val="1" onmouseover="hoverStars('productStars',1)" onmouseout="unhoverStars('productStars')" onclick="setStars('productStars',1)">★</span>
+          <span class="star" data-val="2" onmouseover="hoverStars('productStars',2)" onmouseout="unhoverStars('productStars')" onclick="setStars('productStars',2)">★</span>
+          <span class="star" data-val="3" onmouseover="hoverStars('productStars',3)" onmouseout="unhoverStars('productStars')" onclick="setStars('productStars',3)">★</span>
+          <span class="star" data-val="4" onmouseover="hoverStars('productStars',4)" onmouseout="unhoverStars('productStars')" onclick="setStars('productStars',4)">★</span>
+          <span class="star" data-val="5" onmouseover="hoverStars('productStars',5)" onmouseout="unhoverStars('productStars')" onclick="setStars('productStars',5)">★</span>
+        </div>
+        <span class="star-label" id="productStarsLabel">Tap to rate</span>
+      </div>
+    </div>
+
+    <!-- Param ratings -->
+    <div style="font-size:0.72rem;font-weight:700;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.75rem">Rate by Parameter</div>
+    <div class="param-grid">
+      <div class="param-item">
+        <div class="param-label"><span>🎨</span> Colour Accuracy</div>
+        <div class="param-stars" id="pColor">
+          <span class="param-star" onmouseover="hoverParam('pColor',1)" onmouseout="unhoverParam('pColor')" onclick="setParam('pColor',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pColor',2)" onmouseout="unhoverParam('pColor')" onclick="setParam('pColor',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pColor',3)" onmouseout="unhoverParam('pColor')" onclick="setParam('pColor',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pColor',4)" onmouseout="unhoverParam('pColor')" onclick="setParam('pColor',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pColor',5)" onmouseout="unhoverParam('pColor')" onclick="setParam('pColor',5)">★</span>
+        </div>
+      </div>
+      <div class="param-item">
+        <div class="param-label"><span>🧵</span> Fabric Quality</div>
+        <div class="param-stars" id="pFabric">
+          <span class="param-star" onmouseover="hoverParam('pFabric',1)" onmouseout="unhoverParam('pFabric')" onclick="setParam('pFabric',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pFabric',2)" onmouseout="unhoverParam('pFabric')" onclick="setParam('pFabric',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pFabric',3)" onmouseout="unhoverParam('pFabric')" onclick="setParam('pFabric',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pFabric',4)" onmouseout="unhoverParam('pFabric')" onclick="setParam('pFabric',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pFabric',5)" onmouseout="unhoverParam('pFabric')" onclick="setParam('pFabric',5)">★</span>
+        </div>
+      </div>
+      <div class="param-item">
+        <div class="param-label"><span>📐</span> Fit & Sizing</div>
+        <div class="param-stars" id="pFit">
+          <span class="param-star" onmouseover="hoverParam('pFit',1)" onmouseout="unhoverParam('pFit')" onclick="setParam('pFit',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pFit',2)" onmouseout="unhoverParam('pFit')" onclick="setParam('pFit',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pFit',3)" onmouseout="unhoverParam('pFit')" onclick="setParam('pFit',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pFit',4)" onmouseout="unhoverParam('pFit')" onclick="setParam('pFit',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pFit',5)" onmouseout="unhoverParam('pFit')" onclick="setParam('pFit',5)">★</span>
+        </div>
+      </div>
+      <div class="param-item">
+        <div class="param-label"><span>💰</span> Value for Money</div>
+        <div class="param-stars" id="pValue">
+          <span class="param-star" onmouseover="hoverParam('pValue',1)" onmouseout="unhoverParam('pValue')" onclick="setParam('pValue',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pValue',2)" onmouseout="unhoverParam('pValue')" onclick="setParam('pValue',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pValue',3)" onmouseout="unhoverParam('pValue')" onclick="setParam('pValue',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pValue',4)" onmouseout="unhoverParam('pValue')" onclick="setParam('pValue',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pValue',5)" onmouseout="unhoverParam('pValue')" onclick="setParam('pValue',5)">★</span>
+        </div>
+      </div>
+      <div class="param-item">
+        <div class="param-label"><span>📦</span> Packaging</div>
+        <div class="param-stars" id="pPackaging">
+          <span class="param-star" onmouseover="hoverParam('pPackaging',1)" onmouseout="unhoverParam('pPackaging')" onclick="setParam('pPackaging',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pPackaging',2)" onmouseout="unhoverParam('pPackaging')" onclick="setParam('pPackaging',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pPackaging',3)" onmouseout="unhoverParam('pPackaging')" onclick="setParam('pPackaging',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pPackaging',4)" onmouseout="unhoverParam('pPackaging')" onclick="setParam('pPackaging',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pPackaging',5)" onmouseout="unhoverParam('pPackaging')" onclick="setParam('pPackaging',5)">★</span>
+        </div>
+      </div>
+      <div class="param-item">
+        <div class="param-label"><span>🖼️</span> Matches Photos</div>
+        <div class="param-stars" id="pPhotos">
+          <span class="param-star" onmouseover="hoverParam('pPhotos',1)" onmouseout="unhoverParam('pPhotos')" onclick="setParam('pPhotos',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pPhotos',2)" onmouseout="unhoverParam('pPhotos')" onclick="setParam('pPhotos',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pPhotos',3)" onmouseout="unhoverParam('pPhotos')" onclick="setParam('pPhotos',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pPhotos',4)" onmouseout="unhoverParam('pPhotos')" onclick="setParam('pPhotos',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('pPhotos',5)" onmouseout="unhoverParam('pPhotos')" onclick="setParam('pPhotos',5)">★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick tags -->
+    <div style="font-size:0.72rem;font-weight:700;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin:1.25rem 0 0.5rem">Quick Tags</div>
+    <div class="quick-tags">
+      <button class="q-tag" onclick="this.classList.toggle('active')">True to size</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Great quality</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Exactly as shown</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Runs small</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Runs large</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Soft fabric</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Highly recommend</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Good for gifting</button>
+    </div>
+
+    <!-- Written review -->
+    <textarea class="review-textarea" id="productReview" placeholder="Tell others about the product — quality, fit, occasion you wore it for..." maxlength="500" oninput="updateChar('productReview','productChar')"></textarea>
+    <div class="char-count"><span id="productChar">0</span>/500</div>
+
+    <!-- Photo upload -->
+    <div style="font-size:0.72rem;font-weight:700;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin:0.75rem 0 0.5rem">Add Photos (optional)</div>
+    <div class="photo-strip">
+      <div class="photo-thumb" id="rp0"><input type="file" accept="image/*" onchange="thumbUpload(0,this)"><span class="plus-icon">📷</span><img id="rpi0" alt=""></div>
+      <div class="photo-thumb" id="rp1"><input type="file" accept="image/*" onchange="thumbUpload(1,this)"><span class="plus-icon">+</span><img id="rpi1" alt=""></div>
+      <div class="photo-thumb" id="rp2"><input type="file" accept="image/*" onchange="thumbUpload(2,this)"><span class="plus-icon">+</span><img id="rpi2" alt=""></div>
+      <span class="photo-strip-label">Upload up to 3 photos</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ── SHOP REVIEW ── -->
+  <div style="animation:fadeUp 0.5s 0.4s ease both;opacity:0;animation-fill-mode:both">
+    <div class="section-heading">
+      <div class="section-heading-icon" style="background:#edf3ea">🏪</div>
+      <div>
+        <div class="section-heading-text">Rate the Shop</div>
+        <div class="section-heading-sub">Mia's Boutique · 0.4 km away</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-block shop" style="animation:fadeUp 0.5s 0.45s ease both;opacity:0;animation-fill-mode:both">
+    <div style="margin-bottom:1.25rem">
+      <div style="font-size:0.72rem;font-weight:700;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.6rem">Overall Shop Rating</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <div class="star-group" id="shopStars">
+          <span class="star" data-val="1" onmouseover="hoverStars('shopStars',1)" onmouseout="unhoverStars('shopStars')" onclick="setStars('shopStars',1)">★</span>
+          <span class="star" data-val="2" onmouseover="hoverStars('shopStars',2)" onmouseout="unhoverStars('shopStars')" onclick="setStars('shopStars',2)">★</span>
+          <span class="star" data-val="3" onmouseover="hoverStars('shopStars',3)" onmouseout="unhoverStars('shopStars')" onclick="setStars('shopStars',3)">★</span>
+          <span class="star" data-val="4" onmouseover="hoverStars('shopStars',4)" onmouseout="unhoverStars('shopStars')" onclick="setStars('shopStars',4)">★</span>
+          <span class="star" data-val="5" onmouseover="hoverStars('shopStars',5)" onmouseout="unhoverStars('shopStars')" onclick="setStars('shopStars',5)">★</span>
+        </div>
+        <span class="star-label" id="shopStarsLabel">Tap to rate</span>
+      </div>
+    </div>
+
+    <div class="param-grid">
+      <div class="param-item">
+        <div class="param-label"><span>⚡</span> Order Accuracy</div>
+        <div class="param-stars" id="sAccuracy">
+          <span class="param-star" onmouseover="hoverParam('sAccuracy',1)" onmouseout="unhoverParam('sAccuracy')" onclick="setParam('sAccuracy',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sAccuracy',2)" onmouseout="unhoverParam('sAccuracy')" onclick="setParam('sAccuracy',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sAccuracy',3)" onmouseout="unhoverParam('sAccuracy')" onclick="setParam('sAccuracy',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sAccuracy',4)" onmouseout="unhoverParam('sAccuracy')" onclick="setParam('sAccuracy',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sAccuracy',5)" onmouseout="unhoverParam('sAccuracy')" onclick="setParam('sAccuracy',5)">★</span>
+        </div>
+      </div>
+      <div class="param-item">
+        <div class="param-label"><span>📝</span> Product Description</div>
+        <div class="param-stars" id="sDesc">
+          <span class="param-star" onmouseover="hoverParam('sDesc',1)" onmouseout="unhoverParam('sDesc')" onclick="setParam('sDesc',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sDesc',2)" onmouseout="unhoverParam('sDesc')" onclick="setParam('sDesc',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sDesc',3)" onmouseout="unhoverParam('sDesc')" onclick="setParam('sDesc',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sDesc',4)" onmouseout="unhoverParam('sDesc')" onclick="setParam('sDesc',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sDesc',5)" onmouseout="unhoverParam('sDesc')" onclick="setParam('sDesc',5)">★</span>
+        </div>
+      </div>
+      <div class="param-item">
+        <div class="param-label"><span>💬</span> Communication</div>
+        <div class="param-stars" id="sComm">
+          <span class="param-star" onmouseover="hoverParam('sComm',1)" onmouseout="unhoverParam('sComm')" onclick="setParam('sComm',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sComm',2)" onmouseout="unhoverParam('sComm')" onclick="setParam('sComm',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sComm',3)" onmouseout="unhoverParam('sComm')" onclick="setParam('sComm',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sComm',4)" onmouseout="unhoverParam('sComm')" onclick="setParam('sComm',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sComm',5)" onmouseout="unhoverParam('sComm')" onclick="setParam('sComm',5)">★</span>
+        </div>
+      </div>
+      <div class="param-item">
+        <div class="param-label"><span>🛍️</span> Variety & Selection</div>
+        <div class="param-stars" id="sVariety">
+          <span class="param-star" onmouseover="hoverParam('sVariety',1)" onmouseout="unhoverParam('sVariety')" onclick="setParam('sVariety',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sVariety',2)" onmouseout="unhoverParam('sVariety')" onclick="setParam('sVariety',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sVariety',3)" onmouseout="unhoverParam('sVariety')" onclick="setParam('sVariety',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sVariety',4)" onmouseout="unhoverParam('sVariety')" onclick="setParam('sVariety',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('sVariety',5)" onmouseout="unhoverParam('sVariety')" onclick="setParam('sVariety',5)">★</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-tags" style="margin-top:1rem">
+      <button class="q-tag" onclick="this.classList.toggle('active')">Quick packing</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Friendly seller</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Great variety</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Will order again</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Nicely packaged</button>
+    </div>
+
+    <textarea class="review-textarea" id="shopReview" placeholder="Share your experience with this boutique..." maxlength="300" oninput="updateChar('shopReview','shopChar')"></textarea>
+    <div class="char-count"><span id="shopChar">0</span>/300</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ── RIDER REVIEW ── -->
+  <div style="animation:fadeUp 0.5s 0.5s ease both;opacity:0;animation-fill-mode:both">
+    <div class="section-heading">
+      <div class="section-heading-icon" style="background:#fdecea">🛵</div>
+      <div>
+        <div class="section-heading-text">Rate the Delivery</div>
+        <div class="section-heading-sub">Your rider today</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-block rider" style="animation:fadeUp 0.5s 0.55s ease both;opacity:0;animation-fill-mode:both">
+    <!-- Rider info -->
+    <div class="rider-card">
+      <div class="rider-avatar">🧑‍🦱</div>
+      <div>
+        <div class="rider-name">Arjun Sharma</div>
+        <div class="rider-meta">
+          <span>Delivered in 42 min</span>
+          <span class="rider-badge">⭐ Top Rider</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:1.25rem">
+      <div style="font-size:0.72rem;font-weight:700;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.6rem">Overall Delivery Rating</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <div class="star-group" id="riderStars">
+          <span class="star" data-val="1" onmouseover="hoverStars('riderStars',1)" onmouseout="unhoverStars('riderStars')" onclick="setStars('riderStars',1)">★</span>
+          <span class="star" data-val="2" onmouseover="hoverStars('riderStars',2)" onmouseout="unhoverStars('riderStars')" onclick="setStars('riderStars',2)">★</span>
+          <span class="star" data-val="3" onmouseover="hoverStars('riderStars',3)" onmouseout="unhoverStars('riderStars')" onclick="setStars('riderStars',3)">★</span>
+          <span class="star" data-val="4" onmouseover="hoverStars('riderStars',4)" onmouseout="unhoverStars('riderStars')" onclick="setStars('riderStars',4)">★</span>
+          <span class="star" data-val="5" onmouseover="hoverStars('riderStars',5)" onmouseout="unhoverStars('riderStars')" onclick="setStars('riderStars',5)">★</span>
+        </div>
+        <span class="star-label" id="riderStarsLabel">Tap to rate</span>
+      </div>
+    </div>
+
+    <div class="param-grid">
+      <div class="param-item">
+        <div class="param-label"><span>⏱️</span> On-time Delivery</div>
+        <div class="param-stars" id="rTime">
+          <span class="param-star" onmouseover="hoverParam('rTime',1)" onmouseout="unhoverParam('rTime')" onclick="setParam('rTime',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rTime',2)" onmouseout="unhoverParam('rTime')" onclick="setParam('rTime',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rTime',3)" onmouseout="unhoverParam('rTime')" onclick="setParam('rTime',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rTime',4)" onmouseout="unhoverParam('rTime')" onclick="setParam('rTime',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rTime',5)" onmouseout="unhoverParam('rTime')" onclick="setParam('rTime',5)">★</span>
+        </div>
+      </div>
+      <div class="param-item">
+        <div class="param-label"><span>🤝</span> Behaviour</div>
+        <div class="param-stars" id="rBehaviour">
+          <span class="param-star" onmouseover="hoverParam('rBehaviour',1)" onmouseout="unhoverParam('rBehaviour')" onclick="setParam('rBehaviour',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rBehaviour',2)" onmouseout="unhoverParam('rBehaviour')" onclick="setParam('rBehaviour',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rBehaviour',3)" onmouseout="unhoverParam('rBehaviour')" onclick="setParam('rBehaviour',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rBehaviour',4)" onmouseout="unhoverParam('rBehaviour')" onclick="setParam('rBehaviour',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rBehaviour',5)" onmouseout="unhoverParam('rBehaviour')" onclick="setParam('rBehaviour',5)">★</span>
+        </div>
+      </div>
+      <div class="param-item">
+        <div class="param-label"><span>📦</span> Package Condition</div>
+        <div class="param-stars" id="rCondition">
+          <span class="param-star" onmouseover="hoverParam('rCondition',1)" onmouseout="unhoverParam('rCondition')" onclick="setParam('rCondition',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rCondition',2)" onmouseout="unhoverParam('rCondition')" onclick="setParam('rCondition',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rCondition',3)" onmouseout="unhoverParam('rCondition')" onclick="setParam('rCondition',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rCondition',4)" onmouseout="unhoverParam('rCondition')" onclick="setParam('rCondition',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rCondition',5)" onmouseout="unhoverParam('rCondition')" onclick="setParam('rCondition',5)">★</span>
+        </div>
+      </div>
+      <div class="param-item">
+        <div class="param-label"><span>📍</span> Location Accuracy</div>
+        <div class="param-stars" id="rLocation">
+          <span class="param-star" onmouseover="hoverParam('rLocation',1)" onmouseout="unhoverParam('rLocation')" onclick="setParam('rLocation',1)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rLocation',2)" onmouseout="unhoverParam('rLocation')" onclick="setParam('rLocation',2)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rLocation',3)" onmouseout="unhoverParam('rLocation')" onclick="setParam('rLocation',3)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rLocation',4)" onmouseout="unhoverParam('rLocation')" onclick="setParam('rLocation',4)">★</span>
+          <span class="param-star" onmouseover="hoverParam('rLocation',5)" onmouseout="unhoverParam('rLocation')" onclick="setParam('rLocation',5)">★</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-tags" style="margin-top:1rem">
+      <button class="q-tag" onclick="this.classList.toggle('active')">Super fast</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Very polite</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Called before delivery</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Safe handling</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Left at door</button>
+      <button class="q-tag" onclick="this.classList.toggle('active')">Easy to find</button>
+    </div>
+
+    <textarea class="review-textarea" id="riderReview" placeholder="Anything to say about your delivery experience?" maxlength="200" oninput="updateChar('riderReview','riderChar')"></textarea>
+    <div class="char-count"><span id="riderChar">0</span>/200</div>
+  </div>
+
+</div><!-- /main-content -->
+
+<!-- Submit Bar -->
+<div class="submit-bar">
+  <div class="submit-info">
+    <strong>Your review matters 🌟</strong>
+    <span>Helps local vendors and riders grow</span>
+  </div>
+  <div class="submit-actions">
+    <button class="btn-skip" onclick="showSuccess()">Skip</button>
+    <button class="btn-submit" onclick="showSuccess()">
+      Submit Review
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Success overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-burst">🌟</div>
+  <div class="success-title">Thank you!</div>
+  <p class="success-sub">Your review has been submitted. It helps the Fashfiesta community shop smarter and local businesses grow.</p>
+  <div class="success-points">🎁 +50 Fiesta Points earned for reviewing!</div>
+  <button class="btn-done" onclick="window.location.href='index.html'">Back to Shopping →</button>
+</div>
+
+<!-- Return / Exchange Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalBg(event)">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sheetTitle">Initiate Return</div>
+    <div class="sheet-sub" id="sheetSub">Select the reason for your return request.</div>
+
+    <div class="reason-grid" id="reasonGrid">
+      <!-- filled by JS -->
+    </div>
+
+    <textarea class="sheet-textarea" placeholder="Any additional details? (optional)"></textarea>
+
+    <div class="sheet-actions">
+      <button class="sheet-cancel" onclick="closeModal()">Cancel</button>
+      <button class="sheet-confirm" id="sheetConfirmBtn" onclick="confirmAction()">Confirm Request →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toastMsg">Done!</span>
+</div>
+
+<script>
+// ── Cursor ──
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*0.15;ry+=(my-ry)*0.15;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.addEventListener('mouseover',e=>{
+  if(e.target.closest('a,button,input,select,textarea')) ring.classList.add('hover');
+  else ring.classList.remove('hover');
+});
+
+// ── Star labels ──
+const starLabels = ['','Terrible 😞','Not great 😕','It\'s okay 😐','Really good 😊','Absolutely loved it! 🤩'];
+
+// ── Overall stars ──
+const starRatings = {};
+function hoverStars(gid, val) {
+  const stars = document.querySelectorAll('#'+gid+' .star');
+  stars.forEach(s => s.classList.toggle('lit', +s.dataset.val <= val));
+  const label = document.getElementById(gid+'Label');
+  if(label) label.textContent = starLabels[val];
+}
+function unhoverStars(gid) {
+  const set = starRatings[gid] || 0;
+  const stars = document.querySelectorAll('#'+gid+' .star');
+  stars.forEach(s => s.classList.toggle('lit', +s.dataset.val <= set));
+  const label = document.getElementById(gid+'Label');
+  if(label) label.textContent = set ? starLabels[set] : 'Tap to rate';
+}
+function setStars(gid, val) {
+  starRatings[gid] = val;
+  unhoverStars(gid);
+}
+
+// ── Param stars ──
+const paramRatings = {};
+function hoverParam(gid, val) {
+  document.querySelectorAll('#'+gid+' .param-star').forEach((s,i) => s.classList.toggle('lit', i<val));
+}
+function unhoverParam(gid) {
+  const set = paramRatings[gid]||0;
+  document.querySelectorAll('#'+gid+' .param-star').forEach((s,i)=>s.classList.toggle('lit',i<set));
+}
+function setParam(gid, val) {
+  paramRatings[gid]=val; unhoverParam(gid);
+}
+
+// ── Char count ──
+function updateChar(tid, cid) {
+  const ta=document.getElementById(tid);
+  document.getElementById(cid).textContent=ta.value.length;
+}
+
+// ── Photo thumbs ──
+function thumbUpload(idx, input) {
+  if(!input.files[0]) return;
+  const url=URL.createObjectURL(input.files[0]);
+  document.getElementById('rpi'+idx).src=url;
+  document.getElementById('rp'+idx).classList.add('filled');
+}
+
+// ── Modal ──
+const returnReasons = [
+  {emoji:'📦',text:'Wrong item received'},
+  {emoji:'📐',text:'Size doesn\'t fit'},
+  {emoji:'🎨',text:'Colour different from listing'},
+  {emoji:'💔',text:'Poor quality / defective'},
+  {emoji:'🕐',text:'Arrived too late'},
+  {emoji:'✨',text:'Changed my mind'},
+];
+const exchangeReasons = [
+  {emoji:'📐',text:'Need a different size'},
+  {emoji:'🎨',text:'Want a different colour'},
+  {emoji:'🔁',text:'Prefer another style'},
+  {emoji:'💔',text:'Item has a defect'},
+];
+let currentModalType = '';
+
+function openModal(type) {
+  currentModalType = type;
+  const isReturn = type==='return';
+  document.getElementById('sheetTitle').textContent = isReturn ? 'Initiate Return' : 'Request Exchange';
+  document.getElementById('sheetSub').textContent = isReturn
+    ? 'Select the reason for your return. Refund within 2–3 business days.'
+    : 'Select the reason for your exchange request.';
+  document.getElementById('sheetConfirmBtn').textContent = isReturn ? 'Confirm Return →' : 'Confirm Exchange →';
+
+  const reasons = isReturn ? returnReasons : exchangeReasons;
+  const grid = document.getElementById('reasonGrid');
+  grid.innerHTML = '';
+  reasons.forEach((r,i)=>{
+    const d=document.createElement('div');
+    d.className='reason-opt'+(i===0?' selected':'');
+    d.innerHTML=`<div class="reason-radio"></div><span class="reason-emoji">${r.emoji}</span><span class="reason-text">${r.text}</span>`;
+    d.onclick=()=>{ document.querySelectorAll('.reason-opt').forEach(x=>x.classList.remove('selected')); d.classList.add('selected'); };
+    grid.appendChild(d);
+  });
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+function closeModalBg(e) { if(e.target===document.getElementById('modalOverlay')) closeModal(); }
+function confirmAction() {
+  closeModal();
+  const msg = currentModalType==='return' ? '↩ Return request submitted!' : '🔄 Exchange request submitted!';
+  showToast(msg);
+}
+
+// ── Success ──
+function showSuccess() {
+  document.getElementById('successOverlay').classList.add('show');
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>

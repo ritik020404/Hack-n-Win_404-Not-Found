@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seller Portal — Fashfiesta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #FAF7F2; --warm-white: #FFF9F2; --ink: #1A1108;
+    --espresso: #2D1B00; --caramel: #C8752A; --gold: #E8A64A;
+    --blush: #F2DDD1; --sage: #8B9E7C; --terracotta: #C4603A;
+    --muted: #7A6E63; --border: rgba(26,17,8,0.1);
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; cursor: none; padding-bottom: 120px; }
+
+  /* Cursor */
+  .cursor { position: fixed; width: 10px; height: 10px; background: var(--caramel); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
+  .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1.5px solid var(--caramel); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: all 0.15s ease; opacity: 0.6; }
+  .cursor-ring.hover { transform: translate(-50%,-50%) scale(1.6); opacity: 0.3; background: rgba(200,117,42,0.08); }
+
+  /* Topbar */
+  .topbar { background: rgba(250,247,242,0.92); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); padding: 0 5%; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .topbar-logo { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 900; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 6px; }
+  .topbar-logo span { color: var(--caramel); font-style: italic; }
+  .topbar-logo-dot { width: 7px; height: 7px; background: var(--caramel); border-radius: 50%; display: inline-block; margin-bottom: 2px; }
+  .topbar-right { display: flex; align-items: center; gap: 1rem; }
+  .portal-badge { background: var(--blush); color: var(--terracotta); padding: 0.3rem 0.85rem; border-radius: 50px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  /* Nav Tabs */
+  .nav-tabs { margin: 1.5rem 5% 0; display: flex; gap: 0.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .nav-tab { padding: 0.65rem 1.35rem; border: none; background: none; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 600; color: var(--muted); cursor: none; border-bottom: 2.5px solid transparent; transition: all 0.2s; margin-bottom: -1px; display: flex; align-items: center; gap: 0.45rem; border-radius: 8px 8px 0 0; }
+  .nav-tab:hover { color: var(--caramel); background: var(--blush); }
+  .nav-tab.active { color: var(--caramel); border-bottom-color: var(--caramel); background: rgba(200,117,42,0.05); }
+  .nav-tab .tab-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; background: var(--caramel); color: #fff; border-radius: 50px; font-size: 0.65rem; font-weight: 800; }
+  .nav-tab.active .tab-badge { background: var(--terracotta); }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Seller Header */
+  .seller-header { margin: 2rem 5% 0; background: #fff; border: 1px solid var(--border); border-radius: 28px; padding: 2rem 2.5rem; display: flex; align-items: center; gap: 1.75rem; box-shadow: 0 4px 32px rgba(26,17,8,0.06); animation: fadeUp 0.6s ease both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  .seller-avatar { width: 72px; height: 72px; background: linear-gradient(135deg, var(--blush), var(--caramel)); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2rem; flex-shrink: 0; }
+  .seller-info { flex: 1; }
+  .seller-name { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 800; color: var(--ink); margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.5rem; }
+  .verified-badge { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; background: var(--sage); border-radius: 50%; font-size: 0.65rem; color: #fff; }
+  .seller-address { color: var(--muted); font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem; }
+  .seller-stats { display: flex; gap: 2rem; border-left: 1px solid var(--border); padding-left: 2rem; }
+  .s-stat { text-align: center; }
+  .s-stat-num { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--ink); display: block; }
+  .s-stat-lbl { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.04em; }
+
+  /* ─── ORDER REQUESTS ─── */
+  .orders-section { margin: 2rem 5% 0; animation: fadeUp 0.6s 0.1s ease both; opacity: 0; animation-fill-mode: both; }
+  .orders-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+  .orders-title { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; }
+  .orders-count { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+
+  .order-filter-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .order-chip { padding: 0.35rem 0.9rem; border: 1.5px solid var(--border); border-radius: 50px; background: none; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 500; color: var(--muted); cursor: none; transition: all 0.2s; }
+  .order-chip.active, .order-chip:hover { border-color: var(--caramel); background: var(--blush); color: var(--terracotta); }
+
+  /* Order list */
+  .orders-list { display: flex; flex-direction: column; gap: 1rem; }
+
+  .order-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    animation: fadeUp 0.45s ease both;
+  }
+  .order-card:hover { box-shadow: 0 12px 40px rgba(26,17,8,0.09); border-color: rgba(200,117,42,0.25); }
+
+  .order-header-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 1.5rem 0;
+    gap: 1rem; flex-wrap: wrap;
+  }
+  .order-id-group { display: flex; align-items: center; gap: 0.75rem; }
+  .order-id { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--ink); }
+  .order-time { font-size: 0.75rem; color: var(--muted); }
+
+  .order-status-badge { padding: 0.3rem 0.85rem; border-radius: 50px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; flex-shrink: 0; }
+  .status-new       { background: #FFF3CD; color: #7A5800; border: 1px solid #FFE08A; }
+  .status-accepted  { background: #D4EDDA; color: #1F6B2F; border: 1px solid #A8D5B5; }
+  .status-ready     { background: #CCE5FF; color: #1A4A7A; border: 1px solid #99CAFF; }
+  .status-picked    { background: #E2D9F3; color: #4A2B8A; border: 1px solid #C5B3E8; }
+  .status-delivered { background: #D1ECF1; color: #0C5460; border: 1px solid #9CDFEB; }
+  .status-cancelled { background: #F8D7DA; color: #721C24; border: 1px solid #F0A8AF; }
+
+  /* Order body */
+  .order-body { padding: 1rem 1.5rem; display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: start; }
+
+  /* Customer + Items */
+  .order-details { display: flex; flex-direction: column; gap: 0.85rem; }
+
+  .customer-row { display: flex; align-items: center; gap: 0.75rem; }
+  .customer-avatar { width: 38px; height: 38px; background: linear-gradient(135deg, var(--blush), var(--gold)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .customer-name { font-weight: 700; font-size: 0.9rem; color: var(--ink); }
+  .customer-phone { font-size: 0.75rem; color: var(--muted); }
+  .customer-address-line { font-size: 0.78rem; color: var(--muted); display: flex; align-items: flex-start; gap: 0.3rem; margin-top: 0.1rem; }
+
+  /* Items in order */
+  .order-items { display: flex; flex-direction: column; gap: 0.5rem; }
+  .order-item-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.75rem; background: var(--cream); border-radius: 12px; }
+  .order-item-img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--blush); }
+  .order-item-info { flex: 1; min-width: 0; }
+  .order-item-name { font-size: 0.85rem; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .order-item-meta { font-size: 0.72rem; color: var(--muted); margin-top: 0.1rem; }
+  .order-item-price { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; color: var(--ink); flex-shrink: 0; }
+
+  /* Order summary right */
+  .order-summary { text-align: right; display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end; }
+  .order-total-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .order-total-amount { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 800; color: var(--ink); }
+  .order-payment-mode { display: inline-flex; align-items: center; gap: 0.3rem; background: var(--blush); padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.7rem; font-weight: 600; color: var(--terracotta); }
+  .order-delivery-badge { display: inline-flex; align-items: center; gap: 0.3rem; background: #EEF6EE; padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.7rem; font-weight: 600; color: var(--sage); }
+
+  /* Action row */
+  .order-action-row { padding: 0.9rem 1.5rem 1.2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .order-note { font-size: 0.78rem; color: var(--muted); font-style: italic; flex: 1; min-width: 160px; }
+  .order-note strong { color: var(--ink); font-style: normal; }
+
+  .order-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .btn-action {
+    padding: 0.5rem 1.1rem; border-radius: 50px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 700;
+    cursor: none; transition: all 0.2s; border: 1.5px solid transparent;
+    display: flex; align-items: center; gap: 0.35rem;
+  }
+  .btn-accept { background: var(--sage); color: #fff; }
+  .btn-accept:hover { background: #6b8a5e; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(139,158,124,0.35); }
+  .btn-ready  { background: #3A89C9; color: #fff; }
+  .btn-ready:hover  { background: #2d6fa3; transform: translateY(-1px); }
+  .btn-cancel { background: none; border-color: var(--border); color: var(--muted); }
+  .btn-cancel:hover { border-color: var(--terracotta); color: var(--terracotta); }
+  .btn-view-detail { background: none; border-color: var(--border); color: var(--ink); }
+  .btn-view-detail:hover { border-color: var(--caramel); color: var(--caramel); }
+  .btn-delivered { background: var(--caramel); color: #fff; }
+  .btn-delivered:hover { background: var(--espresso); transform: translateY(-1px); }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+  .empty-state-icon { font-size: 3rem; margin-bottom: 1rem; display: block; opacity: 0.4; }
+  .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--ink); margin-bottom: 0.5rem; }
+  .empty-state p { font-size: 0.85rem; line-height: 1.6; }
+
+  /* ─── INVENTORY (unchanged from original) ─── */
+  .inventory-section { margin: 2rem 5% 0; animation: fadeUp 0.6s 0.1s ease both; opacity: 0; animation-fill-mode: both; }
+  .inventory-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .inventory-title { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; }
+  .inventory-count { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+  .filter-row { display: flex; gap: 0.5rem; }
+  .filter-chip { padding: 0.35rem 0.9rem; border: 1.5px solid var(--border); border-radius: 50px; background: none; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 500; color: var(--muted); cursor: none; transition: all 0.2s; }
+  .filter-chip.active, .filter-chip:hover { border-color: var(--caramel); background: var(--blush); color: var(--terracotta); }
+  .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.25rem; }
+  .item-card { background: #fff; border: 1px solid var(--border); border-radius: 22px; overflow: hidden; transition: all 0.3s ease; cursor: none; animation: fadeUp 0.5s ease both; }
+  .item-card:hover { transform: translateY(-6px); box-shadow: 0 20px 56px rgba(26,17,8,0.1); border-color: rgba(200,117,42,0.3); }
+  .item-photo { position: relative; height: 200px; overflow: hidden; background: var(--blush); }
+  .item-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+  .item-card:hover .item-photo img { transform: scale(1.06); }
+  .item-status { position: absolute; top: 10px; left: 10px; padding: 0.22rem 0.65rem; border-radius: 50px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  .item-status.active { background: #d4edda; color: #2d6a35; }
+  .item-status.low { background: #fff3cd; color: #856404; }
+  .item-status.out { background: #f8d7da; color: #721c24; }
+  .stock-indicator { position: absolute; bottom: 10px; right: 10px; background: rgba(255,255,255,0.92); backdrop-filter: blur(6px); border-radius: 50px; padding: 0.25rem 0.65rem; font-size: 0.7rem; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 0.3rem; }
+  .item-body { padding: 1rem 1.1rem 1.1rem; }
+  .item-category { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.2rem; }
+  .item-name { font-weight: 600; font-size: 0.9rem; line-height: 1.3; margin-bottom: 0.6rem; color: var(--ink); }
+  .item-price-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem; }
+  .item-price { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+  .item-price .old { font-family: 'DM Sans', sans-serif; font-size: 0.78rem; color: var(--muted); text-decoration: line-through; font-weight: 400; margin-left: 0.3rem; }
+  .item-sku { font-size: 0.68rem; color: var(--muted); }
+  .count-ctrl { display: flex; align-items: center; background: var(--cream); border: 1.5px solid var(--border); border-radius: 50px; overflow: hidden; width: 100%; transition: border-color 0.2s; }
+  .count-ctrl:focus-within { border-color: var(--caramel); }
+  .count-btn { width: 36px; height: 36px; background: none; border: none; font-size: 1rem; font-weight: 600; color: var(--caramel); cursor: none; transition: all 0.2s; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .count-btn:hover { background: var(--blush); color: var(--terracotta); }
+  .count-btn:active { transform: scale(0.9); }
+  .count-btn:disabled { color: var(--muted); opacity: 0.4; }
+  .count-input { flex: 1; text-align: center; background: none; border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--ink); min-width: 0; }
+  .item-card.changed { border-color: var(--caramel); box-shadow: 0 0 0 3px rgba(200,117,42,0.12); }
+
+  /* Save bar */
+  .save-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(250,247,242,0.96); backdrop-filter: blur(20px); border-top: 1px solid var(--border); padding: 1rem 5%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; z-index: 200; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+  .save-bar.visible { transform: translateY(0); }
+  .save-bar-title { font-weight: 700; font-size: 0.95rem; }
+  .save-bar-sub { font-size: 0.78rem; color: var(--muted); }
+  .save-bar-actions { display: flex; gap: 0.75rem; }
+  .btn-discard { padding: 0.6rem 1.4rem; border: 1.5px solid var(--border); background: none; color: var(--muted); border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: none; transition: all 0.2s; }
+  .btn-discard:hover { border-color: var(--terracotta); color: var(--terracotta); }
+  .btn-save { padding: 0.65rem 1.8rem; background: var(--caramel); color: #fff; border: none; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 700; cursor: none; transition: all 0.25s; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 20px rgba(200,117,42,0.3); }
+  .btn-save:hover { background: var(--espresso); transform: translateY(-2px); }
+  .changed-count { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; background: rgba(255,255,255,0.25); border-radius: 50%; font-size: 0.75rem; font-weight: 800; }
+
+  /* FAB */
+  .fab { position: fixed; bottom: 90px; right: 5%; width: 56px; height: 56px; background: var(--ink); color: #fff; border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; cursor: none; box-shadow: 0 8px 32px rgba(26,17,8,0.25); transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); z-index: 150; }
+  .fab:hover { transform: scale(1.12) rotate(90deg); background: var(--caramel); box-shadow: 0 12px 36px rgba(200,117,42,0.35); }
+  .fab.hidden { display: none; }
+
+  /* Toast */
+  .toast { position: fixed; top: 80px; right: 5%; background: var(--ink); color: #fff; padding: 0.7rem 1.25rem; border-radius: 16px; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 8px 32px rgba(26,17,8,0.2); z-index: 300; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+  .toast.show { transform: translateX(0); }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(26,17,8,0.5); backdrop-filter: blur(6px); z-index: 400; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--warm-white); border-radius: 28px; padding: 2rem; width: 90%; max-width: 440px; box-shadow: 0 32px 80px rgba(26,17,8,0.2); transform: translateY(30px) scale(0.97); transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1); max-height: 90vh; overflow-y: auto; }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 800; margin-bottom: 1.5rem; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+  .modal-field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .modal-field.full { grid-column: 1/-1; }
+  .modal-field label { font-size: 0.75rem; font-weight: 700; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+  .modal-field input, .modal-field select { padding: 0.65rem 0.9rem; background: #fff; border: 1.5px solid var(--border); border-radius: 12px; outline: none; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--ink); transition: border-color 0.2s; cursor: none; }
+  .modal-field input:focus, .modal-field select:focus { border-color: var(--caramel); }
+  .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+  .modal-cancel { flex: 1; padding: 0.7rem; border: 1.5px solid var(--border); background: none; color: var(--muted); border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: none; transition: all 0.2s; }
+  .modal-cancel:hover { border-color: var(--muted); color: var(--ink); }
+  .modal-add { flex: 2; padding: 0.7rem; background: var(--caramel); color: #fff; border: none; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 700; cursor: none; transition: all 0.25s; }
+  .modal-add:hover { background: var(--espresso); }
+
+  /* Order Detail Modal extras */
+  .detail-section { margin-bottom: 1.25rem; }
+  .detail-section-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--caramel); margin-bottom: 0.6rem; }
+  .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row span:first-child { color: var(--muted); }
+  .detail-row span:last-child { font-weight: 600; color: var(--ink); }
+  .detail-items-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .detail-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; background: var(--cream); border-radius: 10px; }
+  .detail-item img { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; }
+  .detail-item-info { flex: 1; }
+  .detail-item-name { font-size: 0.82rem; font-weight: 600; }
+  .detail-item-qty { font-size: 0.72rem; color: var(--muted); }
+  .detail-item-price { font-weight: 700; font-size: 0.85rem; }
+  .detail-total-row { display: flex; justify-content: space-between; padding: 0.75rem 0 0; font-weight: 700; font-size: 1rem; border-top: 2px solid var(--border); margin-top: 0.5rem; }
+  .detail-total-row .amount { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--caramel); }
+
+  @media (max-width: 700px) {
+    .seller-header { flex-direction: column; align-items: flex-start; }
+    .seller-stats { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 1.25rem; width: 100%; justify-content: space-around; }
+    .items-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    .filter-row { display: none; }
+    .save-bar { flex-direction: column; align-items: stretch; }
+    .save-bar-actions { justify-content: flex-end; }
+    .fab { bottom: 140px; }
+    .order-body { grid-template-columns: 1fr; }
+    .order-summary { align-items: flex-start; text-align: left; }
+    .nav-tabs { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Topbar -->
+<header class="topbar">
+  <a href="index.html" class="topbar-logo">
+    <span class="topbar-logo-dot"></span>Fash<span>fiesta</span>
+  </a>
+  <div class="topbar-right">
+    <span class="portal-badge">Seller Portal</span>
+  </div>
+</header>
+
+<!-- Seller Header Card -->
+<div class="seller-header">
+  <div class="seller-avatar">🏪</div>
+  <div class="seller-info">
+    <div class="seller-name">Mia's Boutique <span class="verified-badge" title="Verified Seller">✓</span></div>
+    <div class="seller-address">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Shop 14, Sarojini Market, Sector 22, Chandigarh — 160022
+    </div>
+  </div>
+  <div class="seller-stats">
+    <div class="s-stat"><span class="s-stat-num" id="totalItemsStat">8</span><span class="s-stat-lbl">Items</span></div>
+    <div class="s-stat"><span class="s-stat-num">4.9 ★</span><span class="s-stat-lbl">Rating</span></div>
+    <div class="s-stat"><span class="s-stat-num" id="totalOrdersStat">6</span><span class="s-stat-lbl">Orders</span></div>
+  </div>
+</div>
+
+<!-- Nav Tabs -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('orders', this)" id="ordersTab">
+    🛒 Order Requests <span class="tab-badge" id="newOrderBadge">3</span>
+  </button>
+  <button class="nav-tab" onclick="switchTab('inventory', this)" id="inventoryTab">
+    📦 Inventory
+  </button>
+</div>
+
+<!-- ═══════════ ORDER REQUESTS PANEL ═══════════ -->
+<div class="panel active" id="ordersPanel">
+  <div class="orders-section">
+    <div class="orders-header">
+      <div>
+        <div class="orders-title">Order Requests</div>
+        <div class="orders-count" id="ordersCount">Showing all 6 orders</div>
+      </div>
+      <div class="order-filter-row">
+        <button class="order-chip active" onclick="filterOrders('all', this)">All</button>
+        <button class="order-chip" onclick="filterOrders('new', this)">New</button>
+        <button class="order-chip" onclick="filterOrders('accepted', this)">Accepted</button>
+        <button class="order-chip" onclick="filterOrders('ready', this)">Ready</button>
+        <button class="order-chip" onclick="filterOrders('delivered', this)">Delivered</button>
+        <button class="order-chip" onclick="filterOrders('cancelled', this)">Cancelled</button>
+      </div>
+    </div>
+    <div class="orders-list" id="ordersList"></div>
+  </div>
+</div>
+
+<!-- ═══════════ INVENTORY PANEL ═══════════ -->
+<div class="panel" id="inventoryPanel">
+  <div class="inventory-section">
+    <div class="inventory-header">
+      <div>
+        <div class="inventory-title">Inventory</div>
+        <div class="inventory-count" id="inventoryCount">Showing all 8 items</div>
+      </div>
+      <div class="filter-row">
+        <button class="filter-chip active" onclick="filterItems('all', this)">All</button>
+        <button class="filter-chip" onclick="filterItems('active', this)">In Stock</button>
+        <button class="filter-chip" onclick="filterItems('low', this)">Low Stock</button>
+        <button class="filter-chip" onclick="filterItems('out', this)">Out of Stock</button>
+      </div>
+    </div>
+    <div class="items-grid" id="itemsGrid"></div>
+  </div>
+</div>
+
+<!-- Add Item FAB (inventory only) -->
+<button class="fab hidden" id="fab" onclick="openModal()" title="Add new item">+</button>
+
+<!-- Save Bar -->
+<div class="save-bar" id="saveBar">
+  <div class="save-bar-info">
+    <div class="save-bar-title">You have unsaved changes</div>
+    <div class="save-bar-sub" id="saveBarSub">0 items updated</div>
+  </div>
+  <div class="save-bar-actions">
+    <button class="btn-discard" onclick="discardChanges()">Discard</button>
+    <button class="btn-save" onclick="saveChanges()">Save Changes <span class="changed-count" id="changedCount">0</span></button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><span id="toastMsg">Done!</span></div>
+
+<!-- Add Item Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnBg(event)">
+  <div class="modal">
+    <div class="modal-title">Add New Item</div>
+    <div class="modal-grid">
+      <div class="modal-field full"><label>Item Name</label><input type="text" id="newName" placeholder="e.g. Floral Wrap Dress"></div>
+      <div class="modal-field"><label>Price (₹)</label><input type="number" id="newPrice" placeholder="1200"></div>
+      <div class="modal-field"><label>Initial Stock</label><input type="number" id="newStock" placeholder="10"></div>
+      <div class="modal-field"><label>Category</label>
+        <select id="newCategory">
+          <option>Dress</option><option>Top</option><option>Bottom</option>
+          <option>Outerwear</option><option>Footwear</option><option>Bag</option>
+          <option>Accessory</option><option>Jewellery</option>
+        </select>
+      </div>
+      <div class="modal-field"><label>SKU</label><input type="text" id="newSku" placeholder="MB-001"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-add" onclick="addNewItem()">Add to Inventory →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div class="modal-overlay" id="orderDetailOverlay" onclick="closeOrderDetailOnBg(event)">
+  <div class="modal" id="orderDetailModal" style="max-width:520px;">
+    <div class="modal-title" id="orderDetailTitle">Order #FF-0001</div>
+    <div id="orderDetailContent"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeOrderDetail()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Cursor ──
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function anim(){rx+=(mx-rx)*0.15;ry+=(my-ry)*0.15;cursorRing.style.left=rx+'px';cursorRing.style.top=ry+'px';requestAnimationFrame(anim);})();
+document.addEventListener('mouseover', e=>{
+  if(e.target.closest('a,button,input,select')) cursorRing.classList.add('hover');
+  else cursorRing.classList.remove('hover');
+});
+
+// ── Tab switching ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tab+'Panel').classList.add('active');
+  document.getElementById('fab').classList.toggle('hidden', tab !== 'inventory');
+  document.getElementById('saveBar').classList.remove('visible');
+}
+
+// ══════════════════════════════════════════
+// ORDER DATA
+// ══════════════════════════════════════════
+const productImgs = {
+  'Floral Wrap Midi Dress': 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=80&q=70',
+  'Embroidered Kurti':      'https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=80&q=70',
+  'Wide Leg Linen Trousers':'https://images.unsplash.com/photo-1594938298603-c8148c4b4dcd?w=80&q=70',
+  'Ikat Print Midi Skirt':  'https://images.unsplash.com/photo-1551163943-3f7253a8e254?w=80&q=70',
+  'Striped Linen Co-ord Set':'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=80&q=70',
+  'Summer Slip Dress':      'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=80&q=70',
+  'Structured Blazer':      'https://images.unsplash.com/photo-1619603364930-d893b1c7754e?w=80&q=70',
+};
+
+let orders = [
+  {
+    id: 'FF-2841', status: 'new', time: '2 min ago',
+    customer: { name: 'Priya Sharma', phone: '+91 98765 43210', emoji: '👩', address: '12A, DLF Phase 2, Gurugram, Haryana — 122002' },
+    items: [
+      { name: 'Floral Wrap Midi Dress', qty: 1, size: 'M', price: 1850 },
+      { name: 'Embroidered Kurti',      qty: 2, size: 'S', price: 990  },
+    ],
+    payment: 'UPI', delivery: 'Express (< 1 hr)',
+    note: 'Please pack the kurti in a gift bag 🎁',
+  },
+  {
+    id: 'FF-2839', status: 'new', time: '8 min ago',
+    customer: { name: 'Rohan Mehta', phone: '+91 91234 56789', emoji: '👨', address: 'Flat 4B, Sector 17, Chandigarh — 160017' },
+    items: [
+      { name: 'Wide Leg Linen Trousers', qty: 1, size: 'L', price: 1600 },
+    ],
+    payment: 'COD', delivery: 'Standard (2–4 hrs)',
+    note: '',
+  },
+  {
+    id: 'FF-2836', status: 'new', time: '22 min ago',
+    customer: { name: 'Ananya Singh', phone: '+91 87654 32109', emoji: '👩', address: 'House 7, Model Town, Ludhiana, Punjab — 141002' },
+    items: [
+      { name: 'Ikat Print Midi Skirt',   qty: 1, size: 'S',  price: 1350 },
+      { name: 'Striped Linen Co-ord Set', qty: 1, size: 'M', price: 2200 },
+    ],
+    payment: 'Card', delivery: 'Express (< 1 hr)',
+    note: 'Call before delivery',
+  },
+  {
+    id: 'FF-2830', status: 'accepted', time: '45 min ago',
+    customer: { name: 'Kavya Nair', phone: '+91 99887 76655', emoji: '👩', address: 'B-12, Panchsheel Park, New Delhi — 110017' },
+    items: [
+      { name: 'Summer Slip Dress', qty: 1, size: 'XS', price: 1100 },
+    ],
+    payment: 'UPI', delivery: 'Express (< 1 hr)',
+    note: '',
+  },
+  {
+    id: 'FF-2821', status: 'ready', time: '1 hr ago',
+    customer: { name: 'Divya Kapoor', phone: '+91 90012 34567', emoji: '👩', address: '34, Jubilee Hills, Hyderabad, Telangana — 500033' },
+    items: [
+      { name: 'Structured Blazer', qty: 1, size: 'L', price: 3200 },
+    ],
+    payment: 'Card', delivery: 'Standard (2–4 hrs)',
+    note: 'Rider assigned — Rajesh Kumar 🛵',
+  },
+  {
+    id: 'FF-2800', status: 'delivered', time: '3 hrs ago',
+    customer: { name: 'Meera Joshi', phone: '+91 85432 10987', emoji: '👩', address: 'C-9, Adarsh Nagar, Jaipur, Rajasthan — 302004' },
+    items: [
+      { name: 'Floral Wrap Midi Dress', qty: 1, size: 'M', price: 1850 },
+    ],
+    payment: 'UPI', delivery: 'Express (< 1 hr)',
+    note: 'Delivered ✓ • Rated 5 ★',
+  },
+];
+
+const statusConfig = {
+  new:       { label: 'New Order',  cls: 'status-new',       icon: '🔔' },
+  accepted:  { label: 'Accepted',   cls: 'status-accepted',  icon: '✅' },
+  ready:     { label: 'Ready for Pickup', cls: 'status-ready', icon: '📦' },
+  picked:    { label: 'Picked Up',  cls: 'status-picked',    icon: '🛵' },
+  delivered: { label: 'Delivered',  cls: 'status-delivered', icon: '🏠' },
+  cancelled: { label: 'Cancelled',  cls: 'status-cancelled', icon: '✖' },
+};
+
+function orderTotal(order) {
+  return order.items.reduce((s, i) => s + i.price * i.qty, 0);
+}
+
+function actionButtons(order) {
+  const btns = [];
+  if (order.status === 'new') {
+    btns.push(`<button class="btn-action btn-accept" onclick="updateOrderStatus('${order.id}','accepted')">✓ Accept</button>`);
+    btns.push(`<button class="btn-action btn-cancel" onclick="updateOrderStatus('${order.id}','cancelled')">✖ Decline</button>`);
+  } else if (order.status === 'accepted') {
+    btns.push(`<button class="btn-action btn-ready" onclick="updateOrderStatus('${order.id}','ready')">📦 Mark Ready</button>`);
+    btns.push(`<button class="btn-action btn-cancel" onclick="updateOrderStatus('${order.id}','cancelled')">✖ Cancel</button>`);
+  } else if (order.status === 'ready') {
+    btns.push(`<button class="btn-action btn-delivered" onclick="updateOrderStatus('${order.id}','delivered')">🏠 Mark Delivered</button>`);
+  }
+  btns.push(`<button class="btn-action btn-view-detail" onclick="openOrderDetail('${order.id}')">View Details</button>`);
+  return btns.join('');
+}
+
+function renderOrders(list) {
+  const container = document.getElementById('ordersList');
+  container.innerHTML = '';
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state"><span class="empty-state-icon">📭</span><h3>No orders here</h3><p>Orders matching this filter will appear here.</p></div>`;
+    return;
+  }
+  list.forEach((order, idx) => {
+    const st = statusConfig[order.status];
+    const total = orderTotal(order);
+    const card = document.createElement('div');
+    card.className = 'order-card';
+    card.id = 'order-' + order.id;
+    card.style.animationDelay = (idx * 0.07) + 's';
+    card.innerHTML = `
+      <div class="order-header-row">
+        <div class="order-id-group">
+          <div class="order-id">#${order.id}</div>
+          <div class="order-time">⏱ ${order.time}</div>
+        </div>
+        <span class="order-status-badge ${st.cls}">${st.icon} ${st.label}</span>
+      </div>
+      <div class="order-body">
+        <div class="order-details">
+          <div class="customer-row">
+            <div class="customer-avatar">${order.customer.emoji}</div>
+            <div>
+              <div class="customer-name">${order.customer.name}</div>
+              <div class="customer-phone">${order.customer.phone}</div>
+              <div class="customer-address-line">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                ${order.customer.address}
+              </div>
+            </div>
+          </div>
+          <div class="order-items">
+            ${order.items.map(item => `
+              <div class="order-item-row">
+                <img class="order-item-img" src="${productImgs[item.name] || ''}" alt="${item.name}" onerror="this.style.background='var(--blush)'">
+                <div class="order-item-info">
+                  <div class="order-item-name">${item.name}</div>
+                  <div class="order-item-meta">Size: ${item.size} · Qty: ${item.qty}</div>
+                </div>
+                <div class="order-item-price">₹${(item.price * item.qty).toLocaleString('en-IN')}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="order-summary">
+          <div class="order-total-label">Order Total</div>
+          <div class="order-total-amount">₹${total.toLocaleString('en-IN')}</div>
+          <div class="order-payment-mode">💳 ${order.payment}</div>
+          <div class="order-delivery-badge">🛵 ${order.delivery}</div>
+        </div>
+      </div>
+      ${order.note ? `
+      <div class="order-action-row" style="padding-bottom:0.6rem;">
+        <div class="order-note">📝 <strong>Note:</strong> ${order.note}</div>
+      </div>` : ''}
+      <div class="order-action-row">
+        <div></div>
+        <div class="order-actions">${actionButtons(order)}</div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+  document.getElementById('ordersCount').textContent = `Showing ${list.length} of ${orders.length} orders`;
+  // Update badge
+  const newCount = orders.filter(o => o.status === 'new').length;
+  const badge = document.getElementById('newOrderBadge');
+  badge.textContent = newCount;
+  badge.style.display = newCount > 0 ? '' : 'none';
+  document.getElementById('totalOrdersStat').textContent = orders.length;
+}
+
+let currentOrderFilter = 'all';
+function filterOrders(type, btn) {
+  currentOrderFilter = type;
+  document.querySelectorAll('.order-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  const list = type === 'all' ? orders : orders.filter(o => o.status === type);
+  renderOrders(list);
+}
+
+function updateOrderStatus(id, newStatus) {
+  const order = orders.find(o => o.id === id);
+  if (!order) return;
+  order.status = newStatus;
+  const msgs = { accepted:'✅ Order accepted!', ready:'📦 Marked as ready for pickup!', delivered:'🏠 Order delivered!', cancelled:'✖ Order declined.' };
+  showToast(msgs[newStatus] || 'Updated!');
+  const list = currentOrderFilter === 'all' ? orders : orders.filter(o => o.status === currentOrderFilter);
+  renderOrders(list);
+}
+
+// Order detail modal
+function openOrderDetail(id) {
+  const order = orders.find(o => o.id === id);
+  if (!order) return;
+  const st = statusConfig[order.status];
+  const total = orderTotal(order);
+  document.getElementById('orderDetailTitle').textContent = `Order #${order.id}`;
+  document.getElementById('orderDetailContent').innerHTML = `
+    <div class="detail-section">
+      <div class="detail-section-title">Status</div>
+      <span class="order-status-badge ${st.cls}" style="font-size:0.75rem">${st.icon} ${st.label}</span>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Customer Information</div>
+      <div class="detail-row"><span>Name</span><span>${order.customer.name}</span></div>
+      <div class="detail-row"><span>Phone</span><span>${order.customer.phone}</span></div>
+      <div class="detail-row"><span>Delivery Address</span><span style="max-width:55%;text-align:right;font-size:0.8rem;">${order.customer.address}</span></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Items Ordered</div>
+      <div class="detail-items-list">
+        ${order.items.map(item => `
+          <div class="detail-item">
+            <img src="${productImgs[item.name] || ''}" alt="${item.name}" onerror="this.style.background='var(--blush)'">
+            <div class="detail-item-info">
+              <div class="detail-item-name">${item.name}</div>
+              <div class="detail-item-qty">Size: ${item.size} · Qty: ${item.qty}</div>
+            </div>
+            <div class="detail-item-price">₹${(item.price * item.qty).toLocaleString('en-IN')}</div>
+          </div>
+        `).join('')}
+        <div class="detail-total-row"><span>Total</span><span class="amount">₹${total.toLocaleString('en-IN')}</span></div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Order Info</div>
+      <div class="detail-row"><span>Order ID</span><span>#${order.id}</span></div>
+      <div class="detail-row"><span>Placed</span><span>${order.time}</span></div>
+      <div class="detail-row"><span>Payment</span><span>${order.payment}</span></div>
+      <div class="detail-row"><span>Delivery Type</span><span>${order.delivery}</span></div>
+      ${order.note ? `<div class="detail-row"><span>Customer Note</span><span style="max-width:55%;text-align:right;font-size:0.8rem;">${order.note}</span></div>` : ''}
+    </div>
+  `;
+  document.getElementById('orderDetailOverlay').classList.add('open');
+}
+function closeOrderDetail() { document.getElementById('orderDetailOverlay').classList.remove('open'); }
+function closeOrderDetailOnBg(e) { if (e.target === document.getElementById('orderDetailOverlay')) closeOrderDetail(); }
+
+// ══════════════════════════════════════════
+// INVENTORY DATA
+// ══════════════════════════════════════════
+let items = [
+  { id:1, name:'Floral Wrap Midi Dress', category:'Dress', price:1850, oldPrice:2400, stock:12, imgUrl:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&q=80', sku:'MB-001' },
+  { id:2, name:'Striped Linen Co-ord Set', category:'Top', price:2200, oldPrice:null, stock:5, imgUrl:'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=400&q=80', sku:'MB-002' },
+  { id:3, name:'Embroidered Kurti', category:'Top', price:990, oldPrice:1400, stock:20, imgUrl:'https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=400&q=80', sku:'MB-003' },
+  { id:4, name:'Wide Leg Linen Trousers', category:'Bottom', price:1600, oldPrice:null, stock:3, imgUrl:'https://images.unsplash.com/photo-1594938298603-c8148c4b4dcd?w=400&q=80', sku:'MB-004' },
+  { id:5, name:'Boho Crochet Top', category:'Top', price:750, oldPrice:1000, stock:0, imgUrl:'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=400&q=80', sku:'MB-005' },
+  { id:6, name:'Ikat Print Midi Skirt', category:'Bottom', price:1350, oldPrice:1800, stock:8, imgUrl:'https://images.unsplash.com/photo-1551163943-3f7253a8e254?w=400&q=80', sku:'MB-006' },
+  { id:7, name:'Structured Blazer', category:'Outerwear', price:3200, oldPrice:null, stock:4, imgUrl:'https://images.unsplash.com/photo-1619603364930-d893b1c7754e?w=400&q=80', sku:'MB-007' },
+  { id:8, name:'Summer Slip Dress', category:'Dress', price:1100, oldPrice:1500, stock:2, imgUrl:'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=400&q=80', sku:'MB-008' },
+];
+let originalStocks = {};
+items.forEach(i => originalStocks[i.id] = i.stock);
+let changedItems = new Set();
+
+function getStatus(stock) {
+  if (stock===0) return {label:'Out of Stock',cls:'out'};
+  if (stock<=4) return {label:'Low Stock',cls:'low'};
+  return {label:'In Stock',cls:'active'};
+}
+
+function renderItems(list) {
+  const grid = document.getElementById('itemsGrid');
+  grid.innerHTML = '';
+  list.forEach((item, idx) => {
+    const status = getStatus(item.stock);
+    const card = document.createElement('div');
+    card.className = 'item-card' + (changedItems.has(item.id) ? ' changed' : '');
+    card.id = 'card-'+item.id;
+    card.style.animationDelay = (idx*0.06)+'s';
+    card.innerHTML = `
+      <div class="item-photo">
+        <img src="${item.imgUrl}" alt="${item.name}" onerror="this.style.display='none'">
+        <span class="item-status ${status.cls}">${status.label}</span>
+        <div class="stock-indicator">📦 ${item.stock} pcs</div>
+      </div>
+      <div class="item-body">
+        <div class="item-category">${item.category} · <span class="item-sku">${item.sku}</span></div>
+        <div class="item-name">${item.name}</div>
+        <div class="item-price-row">
+          <div class="item-price">₹${item.price.toLocaleString('en-IN')}${item.oldPrice?`<span class="old">₹${item.oldPrice.toLocaleString('en-IN')}</span>`:''}</div>
+        </div>
+        <div class="count-ctrl">
+          <button class="count-btn" onclick="changeStock(${item.id},-1)" ${item.stock===0?'disabled':''}>−</button>
+          <input class="count-input" type="number" value="${item.stock}" min="0"
+            oninput="onStockInput(${item.id},this)" onfocus="this.select()">
+          <button class="count-btn" onclick="changeStock(${item.id},1)">+</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  document.getElementById('inventoryCount').textContent = `Showing ${list.length} of ${items.length} items`;
+  document.getElementById('totalItemsStat').textContent = items.length;
+}
+
+function changeStock(id, delta) {
+  const item = items.find(i=>i.id===id);
+  if(!item) return;
+  item.stock = Math.max(0, item.stock+delta);
+  markChanged(id);
+  const list = currentInvFilter==='all'?items:items.filter(i=>getStatus(i.stock).cls===currentInvFilter);
+  renderItems(list); updateSaveBar();
+}
+function onStockInput(id, input) {
+  const val = parseInt(input.value);
+  const item = items.find(i=>i.id===id);
+  if(!item||isNaN(val)||val<0) return;
+  item.stock=val; markChanged(id);
+  const card = document.getElementById('card-'+id);
+  if(card){
+    const si=card.querySelector('.stock-indicator'); if(si) si.textContent='📦 '+val+' pcs';
+    const badge=card.querySelector('.item-status'); const st=getStatus(val);
+    if(badge){badge.textContent=st.label;badge.className='item-status '+st.cls;}
+    card.classList.add('changed');
+  }
+  updateSaveBar();
+}
+function markChanged(id) {
+  if(items.find(i=>i.id===id).stock !== originalStocks[id]) changedItems.add(id);
+  else changedItems.delete(id);
+}
+function updateSaveBar() {
+  const cnt=changedItems.size;
+  if(cnt>0){
+    document.getElementById('saveBar').classList.add('visible');
+    document.getElementById('changedCount').textContent=cnt;
+    document.getElementById('saveBarSub').textContent=cnt+' item'+(cnt>1?'s':'')+' updated';
+  } else document.getElementById('saveBar').classList.remove('visible');
+}
+function saveChanges() {
+  items.forEach(i=>originalStocks[i.id]=i.stock);
+  changedItems.clear();
+  document.querySelectorAll('.item-card.changed').forEach(c=>c.classList.remove('changed'));
+  document.getElementById('saveBar').classList.remove('visible');
+  showToast('✓ Inventory saved successfully!');
+}
+function discardChanges() {
+  items.forEach(i=>i.stock=originalStocks[i.id]);
+  changedItems.clear();
+  document.getElementById('saveBar').classList.remove('visible');
+  renderItems(items); currentInvFilter='all';
+}
+
+let currentInvFilter='all';
+function filterItems(type, btn) {
+  currentInvFilter=type;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  renderItems(type==='all'?items:items.filter(i=>getStatus(i.stock).cls===type));
+}
+
+// Modal
+function openModal() { document.getElementById('modalOverlay').classList.add('open'); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+function closeModalOnBg(e) { if(e.target===document.getElementById('modalOverlay')) closeModal(); }
+function addNewItem() {
+  const name=document.getElementById('newName').value.trim();
+  const price=parseInt(document.getElementById('newPrice').value);
+  const stock=parseInt(document.getElementById('newStock').value)||0;
+  const category=document.getElementById('newCategory').value;
+  const sku=document.getElementById('newSku').value.trim()||'MB-'+(items.length+1).toString().padStart(3,'0');
+  if(!name||!price){showToast('⚠ Please fill in name and price');return;}
+  const newItem={id:Date.now(),name,category,price,oldPrice:null,stock,imgUrl:'https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=400&q=80',sku};
+  items.push(newItem); originalStocks[newItem.id]=stock;
+  closeModal(); currentInvFilter='all';
+  document.querySelectorAll('.filter-chip').forEach((c,i)=>c.classList.toggle('active',i===0));
+  renderItems(items); showToast('🎉 "'+name+'" added to inventory!');
+  ['newName','newPrice','newStock','newSku'].forEach(id=>document.getElementById(id).value='');
+}
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── Init ──
+renderOrders(orders);
+renderItems(items);
+</script>
+</body>
+</html>

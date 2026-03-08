@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dresses — Fashfiesta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#FAF7F2;--warm-white:#FFF9F2;--ink:#1A1108;
+  --espresso:#2D1B00;--caramel:#C8752A;--gold:#E8A64A;
+  --blush:#F2DDD1;--sage:#8B9E7C;--terracotta:#C4603A;
+  --muted:#7A6E63;--border:rgba(26,17,8,0.1);
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;cursor:none;overflow-x:hidden}
+
+/* Cursor */
+.cursor{position:fixed;width:10px;height:10px;background:var(--caramel);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid var(--caramel);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all 0.15s ease;opacity:.6}
+.cursor-ring.hover{transform:translate(-50%,-50%) scale(1.6);opacity:.3;background:rgba(200,117,42,.08)}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:rgba(250,247,242,.96);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 5%;height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:300;
+}
+.topbar-logo{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:900;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:6px}
+.topbar-logo span{color:var(--caramel);font-style:italic}
+.logo-dot{width:7px;height:7px;background:var(--caramel);border-radius:50%;display:inline-block;margin-bottom:2px}
+.topbar-right{display:flex;align-items:center;gap:.6rem}
+
+.top-btn{
+  display:flex;align-items:center;gap:.4rem;
+  padding:.5rem 1.1rem;border-radius:50px;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:700;
+  cursor:none;transition:all .25s;border:1.5px solid var(--border);
+  background:#fff;color:var(--ink);white-space:nowrap;position:relative
+}
+.top-btn:hover{border-color:var(--caramel);background:var(--blush);color:var(--terracotta);transform:translateY(-1px)}
+.top-btn.primary{background:var(--caramel);color:#fff;border-color:var(--caramel)}
+.top-btn.primary:hover{background:var(--espresso);border-color:var(--espresso);color:#fff;box-shadow:0 6px 20px rgba(200,117,42,.35)}
+.top-badge{
+  position:absolute;top:-5px;right:-5px;
+  min-width:18px;height:18px;padding:0 4px;
+  background:var(--terracotta);color:#fff;border-radius:50px;
+  font-size:.6rem;font-weight:800;display:none;align-items:center;justify-content:center;
+  border:2px solid var(--cream)
+}
+.top-badge.show{display:flex}
+
+/* ── PAGE HEADER ── */
+.page-header{
+  padding:2.5rem 5% 0;
+  animation:fadeUp .6s ease both
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.breadcrumb{display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--muted);margin-bottom:.75rem}
+.breadcrumb a{color:var(--muted);text-decoration:none;cursor:none}
+.breadcrumb a:hover{color:var(--caramel)}
+.breadcrumb span{opacity:.4}
+
+.ph-top{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.ph-title{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;line-height:1.1;letter-spacing:-.02em}
+.ph-title em{color:var(--caramel);font-style:italic}
+.ph-meta{font-size:.83rem;color:var(--muted);margin-top:.3rem}
+.ph-meta strong{color:var(--ink)}
+
+/* Sort & filter bar */
+.filter-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  padding:1rem 5%;border-bottom:1px solid var(--border);
+  background:rgba(250,247,242,.7);backdrop-filter:blur(10px);
+  position:sticky;top:64px;z-index:200;
+  animation:fadeUp .6s .1s ease both;opacity:0;animation-fill-mode:both
+}
+.filter-chips{display:flex;gap:.45rem;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+.filter-chips::-webkit-scrollbar{display:none}
+.fchip{
+  padding:.35rem .9rem;border:1.5px solid var(--border);border-radius:50px;
+  background:#fff;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;
+  color:var(--muted);cursor:none;transition:all .2s;white-space:nowrap;flex-shrink:0
+}
+.fchip:hover,.fchip.on{border-color:var(--caramel);background:var(--blush);color:var(--terracotta)}
+.sort-wrap{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+.sort-label{font-size:.75rem;color:var(--muted);white-space:nowrap}
+.sort-sel{
+  padding:.38rem .85rem;border:1.5px solid var(--border);border-radius:50px;
+  background:#fff;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;
+  color:var(--ink);outline:none;cursor:none;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237A6E63' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .75rem center;padding-right:2rem;
+  transition:border-color .2s
+}
+.sort-sel:focus{border-color:var(--caramel)}
+
+/* ── PRODUCTS GRID ── */
+.products-wrap{padding:1.75rem 5% 4rem}
+.products-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:1.35rem
+}
+
+.prod-card{
+  background:#fff;border:1px solid var(--border);border-radius:24px;
+  overflow:hidden;cursor:none;transition:all .32s ease;
+  animation:fadeUp .5s ease both
+}
+.prod-card:hover{transform:translateY(-7px);box-shadow:0 24px 60px rgba(26,17,8,.1);border-color:rgba(200,117,42,.3)}
+
+.prod-img-wrap{
+  position:relative;height:280px;overflow:hidden;
+  background:var(--blush)
+}
+.prod-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .55s ease;display:block}
+.prod-card:hover .prod-img-wrap img{transform:scale(1.07)}
+
+.prod-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(26,17,8,.6) 0%,rgba(26,17,8,.1) 40%,transparent 70%);
+  opacity:0;transition:opacity .3s
+}
+.prod-card:hover .prod-overlay{opacity:1}
+
+.quick-view-btn{
+  position:absolute;bottom:12px;left:50%;transform:translateX(-50%) translateY(8px);
+  background:#fff;color:var(--ink);border:none;border-radius:50px;
+  padding:.5rem 1.2rem;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:700;
+  cursor:none;white-space:nowrap;transition:all .3s;opacity:0
+}
+.prod-card:hover .quick-view-btn{opacity:1;transform:translateX(-50%) translateY(0)}
+.quick-view-btn:hover{background:var(--caramel);color:#fff}
+
+.prod-badge{
+  position:absolute;top:12px;left:12px;
+  padding:.22rem .65rem;border-radius:50px;
+  font-size:.62rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase
+}
+.b-sale{background:var(--terracotta);color:#fff}
+.b-new{background:var(--ink);color:#fff}
+.b-hot{background:var(--gold);color:var(--espresso)}
+.b-ltd{background:var(--sage);color:#fff}
+
+.wish-btn{
+  position:absolute;top:12px;right:12px;
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(6px);
+  border:none;font-size:.95rem;cursor:none;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s
+}
+.wish-btn:hover{transform:scale(1.12)}
+.wish-btn.liked{background:#ffe4e4}
+
+.shop-pill{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  background:rgba(26,17,8,.75);backdrop-filter:blur(6px);
+  color:#fff;border-radius:50px;padding:.2rem .7rem;
+  font-size:.62rem;font-weight:700;white-space:nowrap;
+  opacity:0;transition:opacity .3s;pointer-events:none
+}
+.prod-card:hover .shop-pill{opacity:1}
+
+.prod-body{padding:1rem 1.1rem 1.15rem}
+.prod-shop{
+  display:flex;align-items:center;gap:.4rem;
+  font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;
+  margin-bottom:.2rem
+}
+.shop-dot{width:7px;height:7px;border-radius:50%;background:var(--sage);flex-shrink:0}
+.prod-name{font-weight:700;font-size:.9rem;line-height:1.3;color:var(--ink);margin-bottom:.3rem}
+.prod-rating{display:flex;align-items:center;gap:.3rem;font-size:.73rem;color:var(--muted);margin-bottom:.65rem}
+.stars{color:var(--gold);font-size:.7rem;letter-spacing:-1px}
+
+.prod-price-row{display:flex;align-items:center;justify-content:space-between}
+.prod-price{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700}
+.prod-old{font-size:.76rem;color:var(--muted);text-decoration:line-through;margin-left:.3rem;font-weight:400;font-family:'DM Sans',sans-serif}
+.prod-off{font-size:.7rem;font-weight:700;color:var(--sage)}
+
+.prod-sizes-preview{
+  display:flex;gap:.25rem;margin-top:.6rem;flex-wrap:wrap
+}
+.sz-mini{
+  padding:.2rem .45rem;border:1.5px solid var(--border);border-radius:6px;
+  font-size:.63rem;font-weight:700;color:var(--muted)
+}
+
+/* Empty */
+.empty-state{grid-column:1/-1;text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty-state-icon{font-size:3rem;display:block;margin-bottom:1rem;opacity:.4}
+.empty-state h3{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--ink);margin-bottom:.5rem}
+
+/* ═══════════════════════════════════════
+   PRODUCT DETAIL MODAL
+═══════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(26,17,8,.55);backdrop-filter:blur(8px);
+  z-index:600;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;padding:1rem
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+
+.product-modal{
+  background:var(--warm-white);border-radius:32px;
+  width:100%;max-width:860px;max-height:92vh;
+  display:grid;grid-template-columns:1fr 1fr;
+  overflow:hidden;
+  transform:translateY(24px) scale(.97);
+  transition:all .38s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 40px 100px rgba(26,17,8,.25)
+}
+.modal-overlay.open .product-modal{transform:translateY(0) scale(1)}
+
+/* Modal left — images */
+.pm-imgs{
+  position:relative;background:var(--blush);
+  overflow:hidden;min-height:420px
+}
+.pm-main-img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .3s}
+.pm-badge-wrap{position:absolute;top:16px;left:16px;display:flex;flex-direction:column;gap:.4rem}
+.pm-close{
+  position:absolute;top:14px;right:14px;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(6px);
+  border:none;font-size:1rem;cursor:none;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;z-index:10
+}
+.pm-close:hover{background:#fff;transform:rotate(90deg) scale(1.1)}
+
+/* Thumb strip */
+.pm-thumbs{
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+  display:flex;gap:.4rem
+}
+.pm-thumb{
+  width:44px;height:44px;border-radius:8px;object-fit:cover;cursor:none;
+  border:2px solid transparent;transition:border-color .2s;background:rgba(255,255,255,.5)
+}
+.pm-thumb.active{border-color:#fff}
+
+/* Modal right — info */
+.pm-info{
+  padding:2rem;overflow-y:auto;display:flex;flex-direction:column;gap:1rem
+}
+.pm-info::-webkit-scrollbar{width:4px}
+.pm-info::-webkit-scrollbar-thumb{background:rgba(200,117,42,.3);border-radius:4px}
+
+.pm-shop-row{
+  display:flex;align-items:center;gap:.65rem;
+  background:var(--cream);border-radius:14px;padding:.65rem .85rem;
+  border:1px solid var(--border)
+}
+.pm-shop-avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--blush),var(--caramel));display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.pm-shop-name{font-weight:700;font-size:.85rem;color:var(--ink)}
+.pm-shop-loc{font-size:.7rem;color:var(--muted);display:flex;align-items:center;gap:.25rem;margin-top:.1rem}
+.pm-shop-rating{margin-left:auto;font-size:.78rem;color:var(--gold);font-weight:700}
+
+.pm-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;line-height:1.2;letter-spacing:-.01em}
+.pm-rating-row{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--muted)}
+.pm-stars{color:var(--gold);font-size:.8rem;letter-spacing:-1px}
+
+.pm-price-row{display:flex;align-items:baseline;gap:.6rem}
+.pm-price{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--ink)}
+.pm-old{font-size:.9rem;color:var(--muted);text-decoration:line-through;font-weight:400}
+.pm-off-tag{background:var(--terracotta);color:#fff;padding:.18rem .55rem;border-radius:50px;font-size:.68rem;font-weight:800}
+
+.pm-section-label{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--caramel);margin-bottom:.5rem}
+
+/* Colour swatches */
+.colour-swatches{display:flex;gap:.5rem;flex-wrap:wrap}
+.colour-swatch{
+  width:32px;height:32px;border-radius:50%;cursor:none;border:2.5px solid transparent;
+  transition:all .2s;position:relative
+}
+.colour-swatch:hover{transform:scale(1.1)}
+.colour-swatch.sel{border-color:var(--caramel);box-shadow:0 0 0 3px rgba(200,117,42,.25)}
+.colour-swatch::after{content:'✓';position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:.6rem;font-weight:900;color:#fff}
+.colour-swatch.sel::after{display:flex}
+
+/* Size grid */
+.size-grid{display:flex;gap:.45rem;flex-wrap:wrap}
+.size-btn{
+  min-width:44px;height:40px;padding:0 .75rem;
+  border:2px solid var(--border);border-radius:10px;
+  background:#fff;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:700;
+  color:var(--ink);cursor:none;transition:all .2s;
+  display:flex;align-items:center;justify-content:center
+}
+.size-btn:hover{border-color:var(--caramel);background:var(--blush);color:var(--terracotta)}
+.size-btn.sel{border-color:var(--caramel);background:var(--blush);color:var(--terracotta)}
+.size-btn.oos{opacity:.35;text-decoration:line-through;pointer-events:none}
+
+.size-guide-link{font-size:.72rem;color:var(--caramel);font-weight:600;cursor:none;text-decoration:underline;margin-left:auto}
+
+/* Qty control */
+.qty-ctrl{display:flex;align-items:center;gap:0;background:var(--cream);border:2px solid var(--border);border-radius:50px;overflow:hidden;width:fit-content}
+.qty-btn{width:38px;height:38px;background:none;border:none;font-size:1.1rem;font-weight:700;color:var(--caramel);cursor:none;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.qty-btn:hover{background:var(--blush)}
+.qty-num{min-width:30px;text-align:center;font-weight:700;font-size:.9rem}
+
+/* Delivery info */
+.delivery-info{background:var(--cream);border-radius:14px;padding:.85rem 1rem;border:1px solid var(--border)}
+.di-row{display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--muted)}
+.di-row+.di-row{margin-top:.5rem}
+.di-row strong{color:var(--ink)}
+.di-icon{font-size:1rem;flex-shrink:0}
+
+/* Highlights */
+.highlights{display:flex;flex-direction:column;gap:.35rem}
+.hl-item{display:flex;align-items:center;gap:.55rem;font-size:.8rem;color:var(--muted)}
+.hl-icon{font-size:.9rem}
+
+/* Add to cart row */
+.pm-actions{display:flex;gap:.6rem;margin-top:auto}
+.pm-cart-btn{
+  flex:1;padding:.85rem;
+  background:linear-gradient(135deg,var(--caramel),var(--terracotta));
+  color:#fff;border:none;border-radius:50px;
+  font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;
+  cursor:none;transition:all .3s;letter-spacing:.02em
+}
+.pm-cart-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(200,117,42,.4)}
+.pm-cart-btn.added{background:linear-gradient(135deg,var(--sage),#5a8b5e)}
+.pm-wish-btn{
+  width:48px;height:48px;border-radius:50%;
+  border:2px solid var(--border);background:#fff;font-size:1.1rem;
+  cursor:none;transition:all .2s;display:flex;align-items:center;justify-content:center
+}
+.pm-wish-btn:hover{border-color:var(--caramel);background:var(--blush)}
+.pm-wish-btn.liked{background:#ffe4e4;border-color:#f0a0a0}
+
+/* ═══════════════════════════════════════
+   CART DRAWER
+═══════════════════════════════════════ */
+.drawer-overlay{position:fixed;inset:0;background:rgba(26,17,8,.45);backdrop-filter:blur(4px);z-index:700;opacity:0;pointer-events:none;transition:opacity .35s}
+.drawer-overlay.open{opacity:1;pointer-events:all}
+
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:420px;max-width:95vw;
+  background:var(--warm-white);z-index:701;
+  display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:-24px 0 80px rgba(26,17,8,.15)
+}
+.drawer.open{transform:translateX(0)}
+
+.drawer-header{
+  padding:1.5rem 1.5rem 1.25rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0
+}
+.drawer-title{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:800}
+.drawer-close{width:36px;height:36px;border:1.5px solid var(--border);border-radius:50%;background:#fff;font-size:1rem;cursor:none;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.drawer-close:hover{border-color:var(--terracotta);color:var(--terracotta);transform:rotate(90deg)}
+
+.drawer-body{flex:1;overflow-y:auto;padding:1.25rem 1.5rem}
+.drawer-body::-webkit-scrollbar{width:4px}
+.drawer-body::-webkit-scrollbar-thumb{background:rgba(200,117,42,.3);border-radius:4px}
+
+.cart-empty{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.cart-empty-icon{font-size:3rem;display:block;margin-bottom:1rem;opacity:.35}
+.cart-empty h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--ink);margin-bottom:.4rem}
+.cart-empty p{font-size:.82rem}
+
+.cart-items{display:flex;flex-direction:column;gap:.85rem}
+.cart-item{display:flex;gap:.85rem;background:#fff;border:1px solid var(--border);border-radius:16px;padding:.85rem;transition:all .2s}
+.cart-item:hover{border-color:rgba(200,117,42,.25)}
+.ci-img{width:74px;height:74px;border-radius:12px;object-fit:cover;background:var(--blush);flex-shrink:0}
+.ci-info{flex:1;min-width:0}
+.ci-shop{font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ci-name{font-weight:600;font-size:.85rem;color:var(--ink);line-height:1.3;margin-bottom:.18rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-meta{font-size:.72rem;color:var(--muted);margin-bottom:.5rem}
+.ci-bottom{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.ci-price{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;flex-shrink:0}
+.ci-qty{display:flex;align-items:center;background:var(--cream);border:1.5px solid var(--border);border-radius:50px;overflow:hidden}
+.ciqb{width:26px;height:26px;background:none;border:none;font-size:.9rem;font-weight:700;color:var(--caramel);cursor:none;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.ciqb:hover{background:var(--blush)}
+.ciqn{font-size:.78rem;font-weight:700;min-width:20px;text-align:center}
+.ci-del{background:none;border:none;font-size:.85rem;color:var(--muted);cursor:none;padding:0 0 0 .3rem;transition:color .2s}
+.ci-del:hover{color:var(--terracotta)}
+
+.cart-footer{padding:1.25rem 1.5rem;border-top:1px solid var(--border);flex-shrink:0;background:var(--warm-white)}
+.cf-row{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.4rem;color:var(--muted)}
+.cf-row.total{font-weight:800;font-size:1rem;color:var(--ink);border-top:1px solid var(--border);padding-top:.6rem;margin-top:.3rem}
+.cf-row.total .amt{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--caramel)}
+.checkout-btn{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--caramel),var(--terracotta));color:#fff;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:none;transition:all .3s;letter-spacing:.02em;margin-top:1rem}
+.checkout-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(200,117,42,.35)}
+.delivery-note{text-align:center;font-size:.73rem;color:var(--sage);margin-top:.6rem;font-weight:600}
+
+/* ═══════════════════════════════════════
+   ORDERS DRAWER
+═══════════════════════════════════════ */
+.orders-list{display:flex;flex-direction:column;gap:.9rem}
+.order-card{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:all .2s}
+.order-card:hover{border-color:rgba(200,117,42,.25)}
+.oc-header{padding:.85rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.oc-id{font-weight:700;font-size:.88rem}
+.oc-date{font-size:.72rem;color:var(--muted)}
+.oc-status{padding:.22rem .65rem;border-radius:50px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.st-delivered{background:#d4edda;color:#1F6B2F}
+.st-transit{background:#CCE5FF;color:#1A4A7A}
+.st-processing{background:#FFF3CD;color:#7A5800}
+.st-cancelled{background:#F8D7DA;color:#721C24}
+.oc-body{padding:.85rem 1rem}
+.oc-items{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.65rem}
+.oc-item-chip{display:flex;align-items:center;gap:.4rem;background:var(--cream);border-radius:8px;padding:.3rem .6rem;font-size:.75rem}
+.oc-item-chip img{width:24px;height:24px;border-radius:4px;object-fit:cover;background:var(--blush)}
+.oc-footer-row{display:flex;align-items:center;justify-content:space-between}
+.oc-total{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700}
+.oc-track{padding:.3rem .85rem;border:1.5px solid var(--border);border-radius:50px;font-size:.75rem;font-weight:600;background:none;color:var(--caramel);cursor:none;transition:all .2s}
+.oc-track:hover{border-color:var(--caramel);background:var(--blush)}
+
+/* Progress tracker */
+.dp-wrap{margin:.7rem 0 .65rem}
+.dp-label{font-size:.68rem;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem}
+.dp-track{display:flex;align-items:flex-start}
+.dp-step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+.dp-step:not(:last-child)::after{content:'';position:absolute;top:9px;left:50%;width:100%;height:2px;background:var(--border);z-index:0}
+.dp-step.done::after{background:var(--sage)}
+.dp-dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);background:#fff;z-index:1;display:flex;align-items:center;justify-content:center;font-size:.52rem;transition:all .3s}
+.dp-step.done .dp-dot{background:var(--sage);border-color:var(--sage);color:#fff}
+.dp-step.cur .dp-dot{background:var(--caramel);border-color:var(--caramel);color:#fff;box-shadow:0 0 0 4px rgba(200,117,42,.2)}
+.dp-lbl{font-size:.58rem;color:var(--muted);margin-top:.3rem;text-align:center;white-space:nowrap}
+.dp-step.done .dp-lbl,.dp-step.cur .dp-lbl{color:var(--ink);font-weight:700}
+
+/* Toast */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;border-radius:50px;padding:.8rem 1.75rem;font-size:.88rem;font-weight:500;z-index:9999;transition:transform .4s cubic-bezier(.22,.97,.44,1);box-shadow:0 8px 32px rgba(26,17,8,.25);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Responsive */
+@media(max-width:700px){
+  .product-modal{grid-template-columns:1fr;max-height:95vh}
+  .pm-imgs{min-height:260px;max-height:300px}
+  .pm-info{padding:1.25rem}
+  .products-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem}
+  .prod-img-wrap{height:210px}
+  .filter-bar{flex-direction:column;align-items:flex-start;gap:.6rem}
+  .top-btn span:not(.top-badge){display:none}
+}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ═══ TOPBAR ═══ -->
+<header class="topbar">
+  <a href="fashfiesta-main.html" class="topbar-logo">
+    <span class="logo-dot"></span>Fash<span>fiesta</span>
+  </a>
+  <div class="topbar-right">
+    <span style="background:var(--blush);color:var(--terracotta);padding:.28rem .75rem;border-radius:50px;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Hi, Priya 👋</span>
+    <button class="top-btn" onclick="openDrawer('orders')">
+      📋 <span>My Orders</span>
+    </button>
+    <button class="top-btn primary" onclick="openDrawer('cart')">
+      🛍️ <span>My Cart</span>
+      <span class="top-badge" id="cartBadge">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ═══ PAGE HEADER ═══ -->
+<div class="page-header">
+  <div class="breadcrumb">
+    <a href="#">Home</a><span>/</span>
+    <a href="#">Categories</a><span>/</span>
+    <span style="color:var(--caramel);font-weight:600">Dresses</span>
+  </div>
+  <div class="ph-top">
+    <div>
+      <div class="ph-title">Shop <em>Dresses</em></div>
+      <div class="ph-meta">from <strong id="shopCount">8</strong> local boutiques near you</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FILTER BAR ═══ -->
+<div class="filter-bar">
+  <div class="filter-chips" id="filterChips">
+    <button class="fchip on" onclick="setFilter('all',this)">All</button>
+    <button class="fchip" onclick="setFilter('new',this)">🆕 New Arrivals</button>
+    <button class="fchip" onclick="setFilter('sale',this)">🏷️ On Sale</button>
+    <button class="fchip" onclick="setFilter('under1000',this)">💰 Under ₹1,000</button>
+    <button class="fchip" onclick="setFilter('under2000',this)">Under ₹2,000</button>
+    <button class="fchip" onclick="setFilter('top',this)">⭐ Top Rated</button>
+    <button class="fchip" onclick="setFilter('express',this)">🚀 Express Delivery</button>
+  </div>
+  <div class="sort-wrap">
+    <span class="sort-label">Sort:</span>
+    <select class="sort-sel" id="sortSel" onchange="render()">
+      <option value="popular">Popular</option>
+      <option value="priceasc">Price ↑</option>
+      <option value="pricedesc">Price ↓</option>
+      <option value="rating">Top Rated</option>
+      <option value="newest">Newest</option>
+    </select>
+  </div>
+</div>
+
+<!-- ═══ PRODUCT GRID ═══ -->
+<div class="products-wrap">
+  <div class="products-grid" id="grid"></div>
+</div>
+
+<!-- ═══ PRODUCT DETAIL MODAL ═══ -->
+<div class="modal-overlay" id="productModalOverlay" onclick="closeProductModal(event)">
+  <div class="product-modal" id="productModal">
+    <!-- Left: image -->
+    <div class="pm-imgs" id="pmImgArea">
+      <img class="pm-main-img" id="pmMainImg" src="" alt="">
+      <div class="pm-badge-wrap" id="pmBadges"></div>
+      <button class="pm-close" onclick="closeProductModalDirect()">✕</button>
+      <div class="pm-thumbs" id="pmThumbs"></div>
+    </div>
+    <!-- Right: info -->
+    <div class="pm-info" id="pmInfo"></div>
+  </div>
+</div>
+
+<!-- ═══ CART DRAWER ═══ -->
+<div class="drawer-overlay" id="cartOverlay" onclick="closeDrawer('cart')"></div>
+<div class="drawer" id="cartDrawer">
+  <div class="drawer-header">
+    <div class="drawer-title">🛍️ My Cart</div>
+    <button class="drawer-close" onclick="closeDrawer('cart')">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cf-row"><span>Subtotal</span><span id="cfSub">₹0</span></div>
+    <div class="cf-row"><span>Delivery</span><span id="cfDel">₹49</span></div>
+    <div class="cf-row"><span>You Save</span><span id="cfSave" style="color:var(--sage)">−₹0</span></div>
+    <div class="cf-row total"><span>Total</span><span class="amt" id="cfTotal">₹0</span></div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Checkout →</button>
+    <div class="delivery-note">🚀 Express delivery · Est. 45–60 min</div>
+  </div>
+</div>
+
+<!-- ═══ ORDERS DRAWER ═══ -->
+<div class="drawer-overlay" id="ordersOverlay" onclick="closeDrawer('orders')"></div>
+<div class="drawer" id="ordersDrawer">
+  <div class="drawer-header">
+    <div class="drawer-title">📋 My Orders</div>
+    <button class="drawer-close" onclick="closeDrawer('orders')">✕</button>
+  </div>
+  <div class="drawer-body" id="ordersBody"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Cursor ──
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function a(){rx+=(mx-rx)*.15;ry+=(my-ry)*.15;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a)})();
+document.addEventListener('mouseover',e=>{if(e.target.closest('a,button,input,select'))ring.classList.add('hover');else ring.classList.remove('hover')});
+
+// ══════════════════════════════════════════
+// DATA — 12 dresses from 8 different shops
+// ══════════════════════════════════════════
+const shops=[
+  {id:'mia',   name:"Mia's Boutique",   loc:'Sarojini Market, Chandigarh', emoji:'🏪', rating:4.9},
+  {id:'loom',  name:'Loom Studio',       loc:'Defence Colony, Delhi',       emoji:'🧵', rating:4.8},
+  {id:'drape', name:'The Drape Co.',     loc:'Bandra West, Mumbai',         emoji:'👗', rating:4.7},
+  {id:'rang',  name:'Rang Rang',         loc:'Commercial St, Bangalore',    emoji:'🪷', rating:5.0},
+  {id:'thread',name:'Threads & Tales',   loc:'Jubilee Hills, Hyderabad',    emoji:'✂️', rating:4.8},
+  {id:'cotton',name:'Cotton Days',       loc:'Salt Lake, Kolkata',          emoji:'🌿', rating:4.6},
+  {id:'label', name:'The Label Edit',    loc:'Connaught Place, Delhi',      emoji:'🏷️', rating:4.9},
+  {id:'craft', name:'Craft Bazaar',      loc:'FC Road, Pune',               emoji:'🎨', rating:4.7},
+];
+
+const products=[
+  {
+    id:1, name:'Floral Wrap Midi Dress', shopId:'mia',
+    price:1850, old:2400, badge:'sale', tag:'sale',
+    rating:4.9, reviews:124,
+    sizes:['XS','S','M','L'], oosizes:['XL'],
+    colours:['#E8A64A','#C4603A','#2D1B00'],
+    colourNames:['Honey Gold','Terracotta','Espresso'],
+    express:true,
+    highlights:['Pure cotton fabric','Machine washable','True to size'],
+    desc:'A flowy wrap-style midi dress with delicate floral print. Features adjustable tie waist and V-neckline. Perfect for brunches and evening outings.',
+    imgs:[
+      'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80',
+      'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&q=80',
+      'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=600&q=80',
+    ]
+  },
+  {
+    id:2, name:'Structured Pastel Co-ord Dress', shopId:'loom',
+    price:2600, old:null, badge:'new', tag:'new',
+    rating:4.8, reviews:56,
+    sizes:['XS','S','M'], oosizes:['L','XL'],
+    colours:['#F2DDD1','#D4E8D0','#BFD4E8'],
+    colourNames:['Blush','Sage','Sky'],
+    express:true,
+    highlights:['Linen blend','Structured silhouette','Zip closure'],
+    desc:'A tailored co-ord midi dress with clean lines. Subtle pastel palette that transitions effortlessly from office to after-hours.',
+    imgs:[
+      'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&q=80',
+      'https://images.unsplash.com/photo-1594938298603-c8148c4b4dcd?w=600&q=80',
+    ]
+  },
+  {
+    id:3, name:'Boho Crochet Maxi Dress', shopId:'drape',
+    price:3200, old:4200, badge:'sale', tag:'sale',
+    rating:4.7, reviews:89,
+    sizes:['S','M','L','XL'], oosizes:[],
+    colours:['#FFF9F2','#C8752A','#8B9E7C'],
+    colourNames:['Off White','Rust','Sage'],
+    express:false,
+    highlights:['Hand-crocheted details','Fully lined','Beach-to-brunch ready'],
+    desc:'Effortlessly bohemian — this hand-crocheted maxi dress features intricate open weave details over a solid lining. Vacation essential.',
+    imgs:[
+      'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=600&q=80',
+      'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80',
+    ]
+  },
+  {
+    id:4, name:'Ikat Block Print Wrap Dress', shopId:'rang',
+    price:1950, old:2800, badge:'hot', tag:'sale',
+    rating:5.0, reviews:201,
+    sizes:['S','M','L','XL','XXL'], oosizes:[],
+    colours:['#C4603A','#2D1B00','#8B9E7C'],
+    colourNames:['Terracotta','Midnight','Forest'],
+    express:true,
+    highlights:['Handloom ikat fabric','Artisan-made','Adjustable wrap'],
+    desc:'Handwoven ikat print from Karnataka weavers. Every piece is unique. Wrap silhouette is universally flattering with deep, rich tones.',
+    imgs:[
+      'https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600&q=80',
+      'https://images.unsplash.com/photo-1551163943-3f7253a8e254?w=600&q=80',
+    ]
+  },
+  {
+    id:5, name:'Classic Shirt Dress', shopId:'cotton',
+    price:1350, old:null, badge:'', tag:'',
+    rating:4.5, reviews:72,
+    sizes:['XS','S','M','L','XL'], oosizes:[],
+    colours:['#fff','#1A1108','#C8752A'],
+    colourNames:['White','Ink Black','Caramel'],
+    express:true,
+    highlights:['100% cotton poplin','Relaxed fit','Button-down front'],
+    desc:'The wardrobe essential reimagined. A relaxed shirt dress with rolled sleeves and a belted waist option. Goes from desk to dinner seamlessly.',
+    imgs:[
+      'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&q=80',
+      'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&q=80',
+    ]
+  },
+  {
+    id:6, name:'Embroidered Chikankari Kurta Dress', shopId:'thread',
+    price:2400, old:3200, badge:'sale', tag:'ethnic',
+    rating:4.8, reviews:145,
+    sizes:['S','M','L','XL'], oosizes:['XXL'],
+    colours:['#FFF9F2','#F2DDD1','#D4E8D0'],
+    colourNames:['White','Blush Pink','Mint'],
+    express:false,
+    highlights:['Hand-embroidered lucknowi','Georgette fabric','Subtle shadow work'],
+    desc:'Timeless Lucknowi chikankari hand-embroidered on soft georgette. A long kurta dress that wears beautifully with palazzos or churidar.',
+    imgs:[
+      'https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600&q=80',
+      'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80',
+    ]
+  },
+  {
+    id:7, name:'Summer Linen Slip Dress', shopId:'label',
+    price:1100, old:1600, badge:'sale', tag:'sale',
+    rating:4.6, reviews:67,
+    sizes:['XS','S','M','L'], oosizes:[],
+    colours:['#E8A64A','#F2DDD1','#8B9E7C'],
+    colourNames:['Mustard','Blush','Sage'],
+    express:true,
+    highlights:['Washed linen feel','Adjustable straps','Midi length'],
+    desc:'A barely-there slip dress in soft washed linen. Light, breezy, and endlessly wearable. Layer it or wear it alone — both work beautifully.',
+    imgs:[
+      'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&q=80',
+      'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&q=80',
+    ]
+  },
+  {
+    id:8, name:'Pintuck Tiered Midi Dress', shopId:'craft',
+    price:1780, old:2200, badge:'new', tag:'new',
+    rating:4.7, reviews:38,
+    sizes:['S','M','L'], oosizes:['XS'],
+    colours:['#C4603A','#FFF9F2','#2D1B00'],
+    colourNames:['Brick','Cream','Espresso'],
+    express:true,
+    highlights:['Cotton voile','Pintuck detailing','Tiered hem'],
+    desc:'Delicate pintuck detailing meets a tiered hem in this breezy cotton voile midi. Elegant yet easy to wear, from morning markets to candlelit dinners.',
+    imgs:[
+      'https://images.unsplash.com/photo-1551163943-3f7253a8e254?w=600&q=80',
+      'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=600&q=80',
+    ]
+  },
+  {
+    id:9, name:'Abstract Print Shift Dress', shopId:'loom',
+    price:1650, old:null, badge:'new', tag:'new',
+    rating:4.6, reviews:29,
+    sizes:['XS','S','M','L','XL'], oosizes:[],
+    colours:['#E8A64A','#8B9E7C'],
+    colourNames:['Ochre','Sage'],
+    express:true,
+    highlights:['Woven abstract print','A-line silhouette','Knee length'],
+    desc:'Bold abstract woven print on a clean A-line silhouette. Makes a statement without trying too hard.',
+    imgs:[
+      'https://images.unsplash.com/photo-1619603364930-d893b1c7754e?w=600&q=80',
+      'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&q=80',
+    ]
+  },
+  {
+    id:10, name:'Ruffle Wrap Evening Dress', shopId:'mia',
+    price:3800, old:5000, badge:'sale', tag:'sale',
+    rating:4.9, reviews:92,
+    sizes:['S','M','L'], oosizes:['XS','XL'],
+    colours:['#C4603A','#1A1108'],
+    colourNames:['Terracotta','Midnight Black'],
+    express:false,
+    highlights:['Chiffon overlay','Ruffled hem','Back zip'],
+    desc:'For evenings that deserve more. A statement wrap dress with cascading ruffle hem in flowing chiffon. Wear it to weddings, parties, and every special moment.',
+    imgs:[
+      'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80',
+      'https://images.unsplash.com/photo-1551163943-3f7253a8e254?w=600&q=80',
+    ]
+  },
+  {
+    id:11, name:'Tie-Dye Sun Dress', shopId:'drape',
+    price:890, old:1200, badge:'sale', tag:'sale',
+    rating:4.4, reviews:51,
+    sizes:['S','M','L','XL'], oosizes:[],
+    colours:['#E8A64A','#8B9E7C','#F2DDD1'],
+    colourNames:['Saffron','Sage','Blush'],
+    express:true,
+    highlights:['Hand tie-dyed','Rayon fabric','Smocked back'],
+    desc:'Effortless and earthy. Hand tie-dyed rayon with smocked back detail. This sun dress goes from beach to brunch without missing a beat.',
+    imgs:[
+      'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=600&q=80',
+      'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80',
+    ]
+  },
+  {
+    id:12, name:'Handloom Khadi Dress', shopId:'rang',
+    price:2200, old:null, badge:'ltd', tag:'',
+    rating:5.0, reviews:18,
+    sizes:['S','M','L'], oosizes:['XS','XL'],
+    colours:['#FFF9F2','#C8752A'],
+    colourNames:['Natural White','Earthy Rust'],
+    express:false,
+    highlights:['Certified handloom khadi','Limited edition','Artisan co-op'],
+    desc:'Sustainably crafted from certified handloom khadi by a Karnataka artisan cooperative. Limited edition — each piece is numbered and unique.',
+    imgs:[
+      'https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600&q=80',
+      'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&q=80',
+    ]
+  },
+];
+
+const myOrders=[
+  { id:'FF-2800', date:'Today, 9:12 AM', status:'transit', progress:2,
+    items:[{name:'Floral Wrap Midi Dress',size:'M',price:1850,img:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=80&q=70'}], total:1899 },
+  { id:'FF-2771', date:'Yesterday, 2:45 PM', status:'delivered', progress:4,
+    items:[{name:'Ikat Block Print Dress',size:'M',price:1950,img:'https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=80&q=70'},{name:'Summer Slip Dress',size:'S',price:1100,img:'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=80&q=70'}], total:3099 },
+  { id:'FF-2701', date:'Mar 1, 4:15 PM', status:'cancelled', progress:0,
+    items:[{name:'Tie-Dye Sun Dress',size:'M',price:890,img:'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=80&q=70'}], total:939 },
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let cart=[];
+let wishlist=new Set();
+let activeFilter='all';
+let activeModalProduct=null;
+let modalSelSize=null;
+let modalSelColour=0;
+let modalQty=1;
+
+function getShop(id){return shops.find(s=>s.id===id)}
+
+// ══════════════════════════════════════════
+// FILTERING & SORTING
+// ══════════════════════════════════════════
+function setFilter(f,btn){
+  activeFilter=f;
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  render();
+}
+
+function getFilteredProducts(){
+  let list=[...products];
+  if(activeFilter==='new')       list=list.filter(p=>p.tag==='new');
+  if(activeFilter==='sale')      list=list.filter(p=>p.badge==='sale');
+  if(activeFilter==='under1000') list=list.filter(p=>p.price<1000);
+  if(activeFilter==='under2000') list=list.filter(p=>p.price<2000);
+  if(activeFilter==='top')       list=list.filter(p=>p.rating>=4.8);
+  if(activeFilter==='express')   list=list.filter(p=>p.express);
+  const sort=document.getElementById('sortSel').value;
+  if(sort==='priceasc')  list.sort((a,b)=>a.price-b.price);
+  if(sort==='pricedesc') list.sort((a,b)=>b.price-a.price);
+  if(sort==='rating')    list.sort((a,b)=>b.rating-a.rating);
+  if(sort==='newest')    list.sort((a,b)=>b.id-a.id);
+  return list;
+}
+
+// ══════════════════════════════════════════
+// RENDER GRID
+// ══════════════════════════════════════════
+function render(){
+  const list=getFilteredProducts();
+  const grid=document.getElementById('grid');
+  const uniqueShops=new Set(list.map(p=>p.shopId)).size;
+  document.getElementById('shopCount').textContent=uniqueShops;
+
+  if(!list.length){
+    grid.innerHTML=`<div class="empty-state"><span class="empty-state-icon">👗</span><h3>No dresses match this filter</h3><p>Try removing a filter to see more</p></div>`;
+    return;
+  }
+
+  grid.innerHTML=list.map((p,i)=>{
+    const shop=getShop(p.shopId);
+    const discount=p.old?Math.round((1-p.price/p.old)*100):0;
+    const inCart=cart.find(c=>c.id===p.id);
+    const badgeMap={sale:'b-sale',new:'b-new',hot:'b-hot',ltd:'b-ltd'};
+    const badgeLabel={sale:`−${discount}%`,new:'New',hot:'🔥 Hot',ltd:'Limited'};
+    return `
+    <div class="prod-card" style="animation-delay:${i*.06}s" onclick="openProductModal(${p.id})">
+      <div class="prod-img-wrap">
+        <img src="${p.imgs[0]}" alt="${p.name}" onerror="this.style.display='none'">
+        <div class="prod-overlay"></div>
+        ${p.badge?`<span class="prod-badge ${badgeMap[p.badge]}">${badgeLabel[p.badge]}</span>`:''}
+        <button class="wish-btn ${wishlist.has(p.id)?'liked':''}" onclick="toggleWish(event,${p.id},this)">
+          ${wishlist.has(p.id)?'❤️':'🤍'}
+        </button>
+        <div class="shop-pill">${shop.emoji} ${shop.name}</div>
+        <button class="quick-view-btn" onclick="event.stopPropagation();openProductModal(${p.id})">Quick View →</button>
+      </div>
+      <div class="prod-body">
+        <div class="prod-shop"><span class="shop-dot"></span>${shop.name} · ${shop.loc.split(',')[0]}</div>
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-rating">
+          <span class="stars">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5-Math.round(p.rating))}</span>
+          ${p.rating} <span>(${p.reviews})</span>
+          ${p.express?'<span style="margin-left:auto;font-size:.65rem;color:var(--sage);font-weight:700">🚀 Express</span>':''}
+        </div>
+        <div class="prod-price-row">
+          <div>
+            <span class="prod-price">₹${p.price.toLocaleString('en-IN')}</span>
+            ${p.old?`<span class="prod-old">₹${p.old.toLocaleString('en-IN')}</span>`:''}
+          </div>
+          ${discount?`<span class="prod-off">${discount}% off</span>`:''}
+        </div>
+        <div class="prod-sizes-preview">
+          ${p.sizes.map(s=>`<span class="sz-mini">${s}</span>`).join('')}
+          ${p.oosizes.length?`<span class="sz-mini" style="opacity:.35;text-decoration:line-through">${p.oosizes[0]}</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// PRODUCT DETAIL MODAL
+// ══════════════════════════════════════════
+function openProductModal(id){
+  const p=products.find(x=>x.id===id);
+  if(!p) return;
+  activeModalProduct=p;
+  modalSelSize=null;
+  modalSelColour=0;
+  modalQty=1;
+  buildModal(p);
+  document.getElementById('productModalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function buildModal(p){
+  const shop=getShop(p.shopId);
+  const discount=p.old?Math.round((1-p.price/p.old)*100):0;
+  const inCart=cart.find(c=>c.id===p.id);
+
+  // Main image
+  document.getElementById('pmMainImg').src=p.imgs[0];
+  document.getElementById('pmMainImg').alt=p.name;
+
+  // Badges
+  const badgeMap={sale:'b-sale',new:'b-new',hot:'b-hot',ltd:'b-ltd'};
+  const badgeLabel={sale:`−${discount}% OFF`,new:'New In',hot:'🔥 Hot',ltd:'Limited'};
+  document.getElementById('pmBadges').innerHTML=p.badge?`<span class="prod-badge ${badgeMap[p.badge]}" style="font-size:.7rem">${badgeLabel[p.badge]}</span>`:'';
+
+  // Thumbs
+  document.getElementById('pmThumbs').innerHTML=p.imgs.map((img,i)=>
+    `<img class="pm-thumb ${i===0?'active':''}" src="${img}" onclick="switchImg('${img}',this)" onerror="this.style.display='none'">`
+  ).join('');
+
+  // Info panel
+  document.getElementById('pmInfo').innerHTML=`
+    <!-- Shop row -->
+    <div class="pm-shop-row">
+      <div class="pm-shop-avatar">${shop.emoji}</div>
+      <div>
+        <div class="pm-shop-name">${shop.name}</div>
+        <div class="pm-shop-loc">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          ${shop.loc}
+        </div>
+      </div>
+      <div class="pm-shop-rating">★ ${shop.rating}</div>
+    </div>
+
+    <!-- Title & rating -->
+    <div>
+      <div class="pm-title">${p.name}</div>
+      <div class="pm-rating-row" style="margin-top:.4rem">
+        <span class="pm-stars">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5-Math.round(p.rating))}</span>
+        <strong>${p.rating}</strong> · ${p.reviews} reviews
+        ${p.express?'<span style="margin-left:auto;font-size:.72rem;font-weight:700;color:var(--sage)">🚀 Express Delivery</span>':''}
+      </div>
+    </div>
+
+    <!-- Price -->
+    <div class="pm-price-row">
+      <div class="pm-price">₹${p.price.toLocaleString('en-IN')}</div>
+      ${p.old?`<div class="pm-old">₹${p.old.toLocaleString('en-IN')}</div><span class="pm-off-tag">${discount}% off</span>`:''}
+    </div>
+
+    <!-- Description -->
+    <p style="font-size:.85rem;line-height:1.7;color:var(--muted)">${p.desc}</p>
+
+    <!-- Colour -->
+    <div>
+      <div class="pm-section-label">Colour — <span id="colourLabel" style="color:var(--ink);text-transform:none;letter-spacing:0">${p.colourNames[0]}</span></div>
+      <div class="colour-swatches">
+        ${p.colours.map((c,i)=>`
+          <div class="colour-swatch ${i===0?'sel':''}" style="background:${c}" title="${p.colourNames[i]}"
+            onclick="selectColour(${i},'${p.colourNames[i]}')"></div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- Size -->
+    <div>
+      <div class="pm-section-label" style="display:flex;align-items:center;justify-content:space-between">
+        <span>Select Size</span>
+        <span class="size-guide-link" onclick="">Size Guide</span>
+      </div>
+      <div class="size-grid">
+        ${p.sizes.map(s=>`<button class="size-btn" onclick="selectSize('${s}',this)">${s}</button>`).join('')}
+        ${p.oosizes.map(s=>`<button class="size-btn oos" disabled>${s}</button>`).join('')}
+      </div>
+    </div>
+
+    <!-- Qty -->
+    <div>
+      <div class="pm-section-label">Quantity</div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <span class="qty-num" id="qtyDisplay">1</span>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+    </div>
+
+    <!-- Delivery info -->
+    <div class="delivery-info">
+      <div class="di-row"><span class="di-icon">🚀</span><div><strong>${p.express?'Express delivery in 45–60 min':'Standard delivery in 2–4 hrs'}</strong></div></div>
+      <div class="di-row"><span class="di-icon">↩️</span><div>Easy 7-day returns from boutique</div></div>
+      <div class="di-row"><span class="di-icon">🔒</span><div>Secure checkout · UPI, Cards, COD</div></div>
+    </div>
+
+    <!-- Highlights -->
+    <div class="highlights">
+      ${p.highlights.map(h=>`<div class="hl-item"><span class="hl-icon">✓</span>${h}</div>`).join('')}
+    </div>
+
+    <!-- Actions -->
+    <div class="pm-actions">
+      <button class="pm-cart-btn ${inCart?'added':''}" id="pmCartBtn" onclick="addToCartModal()">
+        ${inCart?'✓ Added to Cart':'Add to Cart →'}
+      </button>
+      <button class="pm-wish-btn ${wishlist.has(p.id)?'liked':''}" id="pmWishBtn" onclick="toggleWishModal()">
+        ${wishlist.has(p.id)?'❤️':'🤍'}
+      </button>
+    </div>
+  `;
+}
+
+function switchImg(src,thumb){
+  document.getElementById('pmMainImg').style.opacity='0';
+  setTimeout(()=>{
+    document.getElementById('pmMainImg').src=src;
+    document.getElementById('pmMainImg').style.opacity='1';
+  },200);
+  document.querySelectorAll('.pm-thumb').forEach(t=>t.classList.remove('active'));
+  thumb.classList.add('active');
+}
+
+function selectColour(idx,name){
+  modalSelColour=idx;
+  document.querySelectorAll('.colour-swatch').forEach((s,i)=>s.classList.toggle('sel',i===idx));
+  const lbl=document.getElementById('colourLabel');
+  if(lbl) lbl.textContent=name;
+}
+
+function selectSize(sz,btn){
+  modalSelSize=sz;
+  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function changeQty(d){
+  modalQty=Math.max(1,Math.min(10,modalQty+d));
+  const el=document.getElementById('qtyDisplay');
+  if(el) el.textContent=modalQty;
+}
+
+function addToCartModal(){
+  const p=activeModalProduct;
+  if(!p) return;
+  if(!modalSelSize){showToast('👆 Please select a size first');return;}
+  const colour=p.colourNames[modalSelColour];
+  const key=`${p.id}-${modalSelSize}-${colour}`;
+  const existing=cart.find(c=>c.key===key);
+  if(existing){existing.qty+=modalQty;}
+  else{cart.push({...p,key,size:modalSelSize,colour,qty:modalQty});}
+  updateCartBadge();
+  const btn=document.getElementById('pmCartBtn');
+  if(btn){btn.textContent='✓ Added to Cart';btn.classList.add('added');}
+  showToast(`🛍️ Added ${modalQty}× "${p.name}" (${modalSelSize}) to cart!`);
+}
+
+function toggleWishModal(){
+  const p=activeModalProduct; if(!p) return;
+  if(wishlist.has(p.id)){wishlist.delete(p.id);}else{wishlist.add(p.id);showToast('❤️ Saved to wishlist!');}
+  buildModal(p);
+  render();
+}
+
+function closeProductModal(e){
+  if(e.target===document.getElementById('productModalOverlay')) closeProductModalDirect();
+}
+function closeProductModalDirect(){
+  document.getElementById('productModalOverlay').classList.remove('open');
+  document.body.style.overflow='';
+  activeModalProduct=null;
+}
+
+function toggleWish(e,id,btn){
+  e.stopPropagation();
+  if(wishlist.has(id)){wishlist.delete(id);btn.textContent='🤍';btn.classList.remove('liked');}
+  else{wishlist.add(id);btn.textContent='❤️';btn.classList.add('liked');showToast('❤️ Added to wishlist!');}
+}
+
+// ══════════════════════════════════════════
+// CART
+// ══════════════════════════════════════════
+function updateCartBadge(){
+  const n=cart.reduce((s,i)=>s+i.qty,0);
+  const b=document.getElementById('cartBadge');
+  b.textContent=n; b.classList.toggle('show',n>0);
+}
+
+function renderCart(){
+  const body=document.getElementById('cartBody');
+  const footer=document.getElementById('cartFooter');
+  if(!cart.length){
+    body.innerHTML=`<div class="cart-empty"><span class="cart-empty-icon">🛍️</span><h3>Your cart is empty</h3><p>Find your next favourite dress and add it here</p></div>`;
+    footer.style.display='none'; return;
+  }
+  footer.style.display='block';
+  body.innerHTML=`<div class="cart-items">${cart.map(item=>`
+    <div class="cart-item">
+      <img class="ci-img" src="${item.imgs[0]}" alt="${item.name}" onerror="this.style.background='var(--blush)'">
+      <div class="ci-info">
+        <div class="ci-shop">${getShop(item.shopId).name}</div>
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-meta">Size: ${item.size} · ${item.colour}</div>
+        <div class="ci-bottom">
+          <div class="ci-price">₹${(item.price*item.qty).toLocaleString('en-IN')}</div>
+          <div class="ci-qty">
+            <button class="ciqb" onclick="cqty('${item.key}',-1)">−</button>
+            <span class="ciqn">${item.qty}</span>
+            <button class="ciqb" onclick="cqty('${item.key}',1)">+</button>
+          </div>
+          <button class="ci-del" onclick="removeFromCart('${item.key}')">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `).join('')}</div>`;
+
+  const subtotal=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const del=subtotal>=999?0:49;
+  const saved=cart.reduce((s,i)=>s+(i.old?(i.old-i.price)*i.qty:0),0);
+  const total=subtotal+del;
+  document.getElementById('cfSub').textContent='₹'+subtotal.toLocaleString('en-IN');
+  document.getElementById('cfDel').textContent=del===0?'FREE 🎉':'₹'+del;
+  document.getElementById('cfSave').textContent='−₹'+saved.toLocaleString('en-IN');
+  document.getElementById('cfTotal').textContent='₹'+total.toLocaleString('en-IN');
+}
+
+function cqty(key,d){
+  const item=cart.find(c=>c.key===key); if(!item) return;
+  item.qty=Math.max(1,item.qty+d);
+  updateCartBadge(); renderCart();
+}
+function removeFromCart(key){
+  cart=cart.filter(c=>c.key!==key);
+  updateCartBadge(); renderCart(); render();
+  showToast('🗑️ Removed from cart');
+}
+function checkout(){
+  showToast('🎉 Order placed! Rider assigned in 2 min.');
+  closeDrawer('cart'); cart=[];
+  updateCartBadge(); render();
+}
+
+// ══════════════════════════════════════════
+// ORDERS
+// ══════════════════════════════════════════
+const stMap={delivered:'st-delivered',transit:'st-transit',processing:'st-processing',cancelled:'st-cancelled'};
+const stLabel={delivered:'✅ Delivered',transit:'🚚 Out for Delivery',processing:'⏳ Processing',cancelled:'✖ Cancelled'};
+const pSteps=['Placed','Accepted','Packed','Picked','Delivered'];
+
+function renderOrders(){
+  document.getElementById('ordersBody').innerHTML=`<div class="orders-list">${myOrders.map((o,oi)=>`
+    <div class="order-card" style="animation:fadeUp .4s ${oi*.08}s ease both;opacity:0;animation-fill-mode:both">
+      <div class="oc-header">
+        <div><div class="oc-id">#${o.id}</div><div class="oc-date">${o.date}</div></div>
+        <span class="oc-status ${stMap[o.status]}">${stLabel[o.status]}</span>
+      </div>
+      <div class="oc-body">
+        <div class="oc-items">${o.items.map(i=>`
+          <div class="oc-item-chip">
+            <img src="${i.img}" onerror="this.style.background='var(--blush)'">
+            ${i.name.length>22?i.name.slice(0,22)+'…':i.name}
+          </div>`).join('')}
+        </div>
+        ${o.status==='transit'||o.status==='processing'?`
+        <div class="dp-wrap">
+          <div class="dp-label">Delivery Progress</div>
+          <div class="dp-track">
+            ${pSteps.map((s,si)=>`
+              <div class="dp-step ${si<o.progress?'done':si===o.progress?'cur':''}">
+                <div class="dp-dot">${si<o.progress?'✓':si===o.progress?'●':''}</div>
+                <div class="dp-lbl">${s}</div>
+              </div>`).join('')}
+          </div>
+        </div>`:''}
+        <div class="oc-footer-row" style="margin-top:.65rem">
+          <div class="oc-total">₹${o.total.toLocaleString('en-IN')}</div>
+          <button class="oc-track">${o.status==='transit'?'Track':'Details'}</button>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ══════════════════════════════════════════
+// DRAWERS
+// ══════════════════════════════════════════
+function openDrawer(type){
+  if(type==='cart'){renderCart();}else{renderOrders();}
+  document.getElementById(type+'Overlay').classList.add('open');
+  document.getElementById(type+'Drawer').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeDrawer(type){
+  document.getElementById(type+'Overlay').classList.remove('open');
+  document.getElementById(type+'Drawer').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// Toast
+let tt;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// Init
+render();
+</script>
+</body>
+</html>
